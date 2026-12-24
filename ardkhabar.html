@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>عرض الخبر | كيان شباب الوطن</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#c4161c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="كيان شباب الوطن">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="كيان شباب الوطن">
+  <meta name="msapplication-TileColor" content="#c4161c">
+  <meta name="msapplication-TileImage" content="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  
+  <!-- iOS Icons -->
+  <link rel="apple-touch-icon" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  <link rel="apple-touch-icon" sizes="152x152" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  <link rel="apple-touch-icon" sizes="167x167" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  
+  <!-- Favicon -->
+  <link id="favicon" rel="icon" type="image/x-icon" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  
+  <style>
+    /* ========== نفس تصميم صفحة الأخبار ========== */
+    :root {
+      --primary-color: #c4161c;
+      --primary-dark: #9a1015;
+      --primary-light: #e63946;
+      --secondary-color: #2a6e78;
+      --secondary-dark: #1d4d54;
+      --secondary-light: #3a8d9a;
+      --accent-color: #d4a017;
+      --accent-dark: #b08612;
+      --accent-light: #e6b730;
+      
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #e9ecef;
+      
+      --text-primary: #212529;
+      --text-secondary: #495057;
+      --text-muted: #6c757d;
+      --text-light: #ffffff;
+      
+      --border-color: #dee2e6;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+      
+      --card-bg: #ffffff;
+      --header-bg: #ffffff;
+      --footer-bg: #1a1a1a;
+      --footer-text: #f8f9fa;
+      
+      --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+      --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+      --gradient-accent: linear-gradient(135deg, #d4a017 0%, #b08612 100%);
+      --gradient-success: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+      --gradient-danger: linear-gradient(135deg, #dc3545 0%, #a71d2a 100%);
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --radius: 12px;
+      --radius-lg: 16px;
+      
+      /* تحسينات للهواتف */
+      --safe-area-inset-top: env(safe-area-inset-top, 0px);
+      --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* النمط الليلي */
+    body.dark-mode {
+      --primary-color: #e63946;
+      --primary-dark: #c4161c;
+      --primary-light: #ff6b6b;
+      --secondary-color: #3a8d9a;
+      --secondary-dark: #2a6e78;
+      --secondary-light: #4db5c4;
+      --accent-color: #e6b730;
+      --accent-dark: #d4a017;
+      --accent-light: #f3d264;
+      
+      --bg-primary: #121212;
+      --bg-secondary: #1e1e1e;
+      --bg-tertiary: #2d2d2d;
+      
+      --text-primary: #ffffff;
+      --text-secondary: #e0e0e0;
+      --text-muted: #aaaaaa;
+      --text-light: #ffffff;
+      
+      --border-color: #333333;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+      
+      --card-bg: #1e1e1e;
+      --header-bg: #1a1a1a;
+      --footer-bg: #0d0d0d;
+      --footer-text: #e9ecef;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      line-height: 1.6;
+      overflow-x: hidden;
+      width: 100%;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* تحسين للهواتف */
+    @media (max-width: 320px) { html { font-size: 14px; } }
+    @media (min-width: 321px) and (max-width: 375px) { html { font-size: 15px; } }
+    @media (min-width: 1440px) { html { font-size: 18px; } }
+
+    /* ========== تحميل شاشة البداية ========== */
+    .loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-logo {
+      width: min(120px, 30vw);
+      height: min(120px, 30vw);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      object-fit: cover;
+      border: 3px solid var(--primary-color);
+      animation: pulse 2s infinite;
+    }
+
+    .loading-text {
+      color: var(--primary-color);
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 800;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ========== الهيدر ========== */
+    .main-header {
+      background-color: var(--header-bg);
+      box-shadow: var(--shadow);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      border-bottom: 3px solid var(--primary-color);
+      transition: var(--transition);
+      height: clamp(60px, 10vw, 80px);
+      padding-top: var(--safe-area-inset-top);
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 clamp(10px, 3vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 2vw, 15px);
+    }
+
+    .logo-img {
+      width: clamp(40px, 8vw, 60px);
+      height: clamp(40px, 8vw, 60px);
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--primary-color);
+    }
+
+    .logo-text h1 {
+      font-size: clamp(16px, 4vw, 24px);
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: clamp(11px, 2.5vw, 14px);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ========== القائمة العلوية ========== */
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 2vw, 20px);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: clamp(10px, 1.5vw, 20px);
+    }
+
+    .nav-links a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(14px, 1.5vw, 16px);
+      position: relative;
+      padding: 5px 0;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary-color);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    /* ========== القائمة المنسدلة ========== */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dropdown-toggle::after {
+      content: '\f107';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .dropdown:hover .dropdown-toggle::after {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--card-bg);
+      min-width: 220px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hover);
+      padding: 10px 0;
+      display: none;
+      border: 1px solid var(--border-color);
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown:hover .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: var(--transition);
+      font-size: 15px;
+    }
+
+    .dropdown-item:hover {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+
+    .dropdown-item i {
+      width: 20px;
+      text-align: center;
+      margin-left: 10px;
+      font-size: 16px;
+    }
+
+    /* ========== زر الثيم ========== */
+    .theme-toggle {
+      background: var(--gradient-primary);
+      border: none;
+      width: clamp(40px, 6vw, 45px);
+      height: clamp(40px, 6vw, 45px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      cursor: pointer;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ========== زر انضم إلينا ========== */
+    .cta-button {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 28px);
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: clamp(14px, 2.5vw, 16px);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ========== القائمة المتنقلة ========== */
+    .mobile-nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--primary-color);
+      cursor: pointer;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .mobile-nav-toggle:hover {
+      background: var(--bg-secondary);
+    }
+
+    .mobile-nav {
+      position: fixed;
+      top: clamp(60px, 10vw, 80px);
+      right: -100%;
+      width: 100%;
+      height: calc(100vh - clamp(60px, 10vw, 80px) - var(--safe-area-inset-bottom));
+      background: var(--bg-primary);
+      transition: right 0.3s ease;
+      z-index: 999;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .mobile-nav.active {
+      right: 0;
+    }
+
+    .mobile-nav-item {
+      margin-bottom: 10px;
+    }
+
+    .mobile-nav-link {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      font-weight: 600;
+      transition: var(--transition);
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .mobile-nav-link:hover {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+
+    .mobile-nav-link i {
+      margin-left: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .mobile-dropdown {
+      margin-bottom: 10px;
+    }
+
+    .mobile-dropdown-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      font-weight: 600;
+      transition: var(--transition);
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .mobile-dropdown-toggle:hover {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+
+    .mobile-dropdown-menu {
+      padding-right: 20px;
+      margin-top: 10px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .mobile-dropdown-menu.active {
+      display: block;
+    }
+
+    .mobile-dropdown-menu .dropdown-item {
+      background: var(--bg-tertiary);
+      margin-bottom: 5px;
+      border-radius: var(--radius);
+      padding: 12px 15px;
+    }
+
+    /* ========== المحتوى الرئيسي ========== */
+    .main-content {
+      padding-top: clamp(60px, 10vw, 80px);
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ========== قسم الخبر الرئيسي ========== */
+    .article-section {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 40px) clamp(15px, 4vw, 20px);
+    }
+
+    .article-category {
+      display: inline-block;
+      background: var(--gradient-accent);
+      color: white;
+      padding: clamp(5px, 1.5vw, 8px) clamp(12px, 3vw, 20px);
+      border-radius: 30px;
+      font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+      font-weight: 700;
+      margin-bottom: clamp(15px, 3vw, 20px);
+      box-shadow: var(--shadow);
+    }
+
+    .article-title {
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: clamp(20px, 4vw, 30px);
+      line-height: 1.3;
+    }
+
+    /* ========== شريط المعلومات ========== */
+    .article-meta-bar {
+      background: var(--bg-secondary);
+      border-radius: 50px;
+      padding: clamp(12px, 3vw, 15px) clamp(15px, 4vw, 25px);
+      margin-bottom: clamp(20px, 4vw, 30px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border: 1px solid var(--border-color);
+    }
+
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(12px, 3vw, 20px);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+    }
+
+    .meta-item i {
+      color: var(--primary-color);
+      font-size: clamp(1rem, 3vw, 1.1rem);
+    }
+
+    .meta-item strong {
+      color: var(--text-primary);
+      margin-left: 3px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 40px;
+      padding: clamp(8px, 2vw, 10px) clamp(12px, 3vw, 18px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+    }
+
+    .action-btn i {
+      font-size: clamp(1rem, 3vw, 1.1rem);
+    }
+
+    .action-btn.like-btn.active {
+      background: var(--gradient-primary);
+      color: white;
+      border-color: transparent;
+    }
+
+    .action-btn.like-btn.active i {
+      color: white;
+    }
+
+    .action-btn.like-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: var(--primary-color);
+    }
+
+    .action-btn.share-btn {
+      background: var(--gradient-secondary);
+      color: white;
+      border-color: transparent;
+    }
+
+    .action-btn.share-btn i {
+      color: white;
+    }
+
+    .action-btn.back-btn {
+      background: transparent;
+      color: var(--primary-color);
+      border: 2px solid var(--primary-color);
+    }
+
+    .action-btn.back-btn:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* ========== صورة الخبر ========== */
+    .article-image {
+      width: 100%;
+      max-height: 500px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: clamp(25px, 5vw, 40px);
+      box-shadow: var(--shadow-hover);
+      border: 1px solid var(--border-color);
+      display: none; /* مخفية افتراضياً، تظهر فقط إذا وجدت صورة */
+    }
+
+    .article-image.has-image {
+      display: block;
+    }
+
+    .article-image img {
+      width: 100%;
+      height: 100%;
+      max-height: 500px;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .article-image:hover img {
+      transform: scale(1.02);
+    }
+
+    /* ========== محتوى الخبر ========== */
+    .article-content {
+      font-size: clamp(1rem, 3vw, 1.1rem);
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: clamp(30px, 6vw, 50px);
+    }
+
+    .article-content h1,
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+      color: var(--text-primary);
+      margin: 30px 0 15px;
+      font-weight: 700;
+    }
+
+    .article-content p {
+      margin-bottom: 20px;
+    }
+
+    .article-content a {
+      color: #0066cc;
+      text-decoration: underline;
+      transition: var(--transition);
+    }
+
+    .article-content a:hover {
+      color: var(--primary-color);
+    }
+
+    .dark-mode .article-content a {
+      color: #66b0ff;
+    }
+
+    .article-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      margin: 20px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .article-content ul,
+    .article-content ol {
+      margin: 20px 0;
+      padding-right: 40px;
+    }
+
+    .article-content blockquote {
+      border-right: 4px solid var(--primary-color);
+      padding: 15px 25px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      margin: 20px 0;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+
+    /* ========== شريط التفاعلات ========== */
+    .interaction-bar {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 4vw, 30px);
+      margin-bottom: clamp(30px, 6vw, 40px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .likes-summary {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .likes-count-big {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 10px 25px;
+      border-radius: 40px;
+      border: 1px solid var(--border-color);
+    }
+
+    .likes-count-big i {
+      color: #e74c3c;
+      font-size: 1.5rem;
+    }
+
+    .likes-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    .likes-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .interaction-buttons {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .interaction-btn {
+      padding: clamp(12px, 3vw, 15px) clamp(20px, 4vw, 30px);
+      border: none;
+      border-radius: 40px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(0.95rem, 3vw, 1.1rem);
+    }
+
+    .interaction-btn.like-btn {
+      background: var(--gradient-primary);
+      color: white;
+    }
+
+    .interaction-btn.share-btn {
+      background: var(--gradient-secondary);
+      color: white;
+    }
+
+    .interaction-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .interaction-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ========== قسم التعليقات ========== */
+    .comments-section {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 4vw, 30px);
+      margin-bottom: clamp(30px, 6vw, 40px);
+      border: 1px solid var(--border-color);
+    }
+
+    .comments-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .comments-title {
+      font-size: clamp(1.3rem, 4vw, 1.5rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comments-title i {
+      color: var(--primary-color);
+    }
+
+    .comments-count {
+      background: var(--primary-color);
+      color: white;
+      padding: 5px 15px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* ========== رسالة تسجيل الدخول ========== */
+    .login-message {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .login-message i {
+      font-size: 3rem;
+      color: var(--primary-color);
+      margin-bottom: 15px;
+    }
+
+    .login-message h3 {
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .login-message p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .login-btn {
+      display: inline-block;
+      background: var(--gradient-primary);
+      color: white;
+      text-decoration: none;
+      padding: 12px 30px;
+      border-radius: 40px;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ========== نموذج إضافة تعليق ========== */
+    .add-comment {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 25px;
+      margin-bottom: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .user-info {
+      background: var(--bg-tertiary);
+      border-radius: var(--radius);
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: var(--text-secondary);
+    }
+
+    .user-info i {
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+
+    .comment-textarea {
+      width: 100%;
+      padding: 15px 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: var(--transition);
+      min-height: 100px;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+
+    .comment-textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.1);
+    }
+
+    .comment-submit {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 40px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+    }
+
+    .comment-submit:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ========== قائمة التعليقات ========== */
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .comment-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 25px;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .comment-card:hover {
+      border-color: var(--primary-color);
+      box-shadow: var(--shadow);
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .comment-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .comment-avatar {
+      width: 45px;
+      height: 45px;
+      background: var(--gradient-secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .comment-user-info h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .comment-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .comment-badge {
+      background: var(--gradient-accent);
+      color: white;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .comment-content {
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 15px;
+      padding-right: 57px;
+    }
+
+    .comment-footer {
+      display: flex;
+      gap: 20px;
+      padding-right: 57px;
+    }
+
+    .comment-action {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .comment-action:hover:not(:disabled) {
+      background: var(--bg-secondary);
+    }
+
+    .comment-action.like.active {
+      color: var(--primary-color);
+    }
+
+    .comment-action.like.active i {
+      color: var(--primary-color);
+    }
+
+    .comment-action i {
+      font-size: 1rem;
+    }
+
+    .comment-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ========== الردود ========== */
+    .replies-list {
+      margin-top: 20px;
+      margin-right: 57px;
+      padding-right: 20px;
+      border-right: 2px dashed var(--border-color);
+    }
+
+    .reply-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .reply-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .reply-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reply-avatar {
+      width: 35px;
+      height: 35px;
+      background: var(--gradient-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .reply-info h5 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .reply-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .reply-content {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 10px;
+      padding-right: 45px;
+    }
+
+    .reply-actions {
+      display: flex;
+      gap: 15px;
+      padding-right: 45px;
+    }
+
+    .add-reply {
+      margin-top: 15px;
+      margin-right: 57px;
+    }
+
+    .reply-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .reply-input {
+      flex: 1;
+      padding: 12px 15px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      color: var(--text-primary);
+    }
+
+    .reply-input:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .reply-submit {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .reply-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    /* ========== قسم الأخبار المقترحة ========== */
+    .suggested-section {
+      padding: clamp(30px, 6vw, 50px) clamp(15px, 4vw, 20px);
+      background: var(--bg-secondary);
+    }
+
+    .suggested-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .suggested-badge {
+      display: inline-block;
+      background: var(--gradient-secondary);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .suggested-title {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .suggested-title span {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .suggested-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: 25px;
+    }
+
+    .suggested-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+      text-decoration: none;
+      display: block;
+    }
+
+    .suggested-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary-color);
+    }
+
+    .suggested-image {
+      height: 180px;
+      overflow: hidden;
+      display: none; /* مخفية افتراضياً، تظهر فقط إذا وجدت صورة */
+    }
+
+    .suggested-image.has-image {
+      display: block;
+    }
+
+    .suggested-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .suggested-card:hover .suggested-image img {
+      transform: scale(1.05);
+    }
+
+    .suggested-content {
+      padding: 20px;
+    }
+
+    .suggested-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .suggested-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .suggested-meta i {
+      color: var(--primary-color);
+    }
+
+    /* ========== نافذة المشاركة ========== */
+    .share-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      backdrop-filter: blur(5px);
+    }
+
+    .share-modal.active {
+      display: flex;
+    }
+
+    .share-content {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 5vw, 30px);
+      max-width: min(400px, 95%);
+      width: 100%;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-hover);
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .share-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .share-header h3 {
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .share-close {
+      width: clamp(35px, 7vw, 40px);
+      height: clamp(35px, 7vw, 40px);
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .share-close:hover {
+      background: var(--danger-color);
+      color: white;
+      transform: rotate(90deg);
+    }
+
+    .share-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .share-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: clamp(15px, 3vw, 20px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .share-option:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-color);
+    }
+
+    .share-option i {
+      font-size: clamp(24px, 6vw, 32px);
+    }
+
+    .share-option.whatsapp i { color: #25D366; }
+    .share-option.facebook i { color: #1877F2; }
+    .share-option.twitter i { color: #1DA1F2; }
+    .share-option.copy i { color: var(--text-primary); }
+
+    .share-option span {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: clamp(0.8rem, 3vw, 0.9rem);
+    }
+
+    .share-link {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      padding: 5px;
+    }
+
+    .share-link input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-size: clamp(0.8rem, 3vw, 0.9rem);
+      min-width: 0;
+    }
+
+    .share-link input:focus {
+      outline: none;
+    }
+
+    .share-link button {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: clamp(0.8rem, 3vw, 0.9rem);
+      white-space: nowrap;
+    }
+
+    .share-link button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    /* ========== حالة عدم وجود خبر ========== */
+    .not-found {
+      text-align: center;
+      padding: 100px 20px;
+    }
+
+    .not-found i {
+      font-size: 5rem;
+      color: var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .not-found h2 {
+      font-size: 2rem;
+      color: var(--text-primary);
+      margin-bottom: 15px;
+    }
+
+    .not-found p {
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .not-found-btn {
+      display: inline-block;
+      background: var(--gradient-primary);
+      color: white;
+      text-decoration: none;
+      padding: 15px 30px;
+      border-radius: 40px;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .not-found-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ========== الفوتر ========== */
+    .main-footer {
+      background: var(--footer-bg);
+      color: var(--footer-text);
+      padding: clamp(30px, 8vw, 70px) 15px clamp(15px, 3vw, 30px);
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: clamp(20px, 5vw, 40px);
+      margin-bottom: 30px;
+    }
+
+    .footer-column h3 {
+      font-size: clamp(18px, 4vw, 22px);
+      margin-bottom: 15px;
+      color: white;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer-column h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 50px;
+      height: 3px;
+      background: var(--gradient-primary);
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.9rem, 3vw, 1rem);
+    }
+
+    .footer-links a:hover {
+      color: white;
+      transform: translateX(-5px);
+    }
+
+    .footer-info p {
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.9rem, 3vw, 1rem);
+      word-break: break-word;
+    }
+
+    .social-section {
+      margin-top: 15px;
+    }
+
+    .social-section-title {
+      color: white;
+      font-size: clamp(1rem, 3.5vw, 1.1rem);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .social-icon {
+      width: clamp(35px, 7vw, 40px);
+      height: clamp(35px, 7vw, 40px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-decoration: none;
+      transition: var(--transition);
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
+    }
+
+    .social-icon:hover {
+      transform: translateY(-3px);
+    }
+
+    .social-icon.whatsapp { background: #25D366; }
+    .social-icon.instagram { background: #E4405F; }
+    .social-icon.facebook { background: #1877F2; }
+    .social-icon.twitter { background: #1DA1F2; }
+    .social-icon.youtube { background: #FF0000; }
+    .social-icon.telegram { background: #0088cc; }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      font-size: clamp(0.8rem, 3vw, 14px);
+    }
+
+    /* ========== زر تثبيت PWA ========== */
+    #installPWA {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: clamp(10px, 3vw, 12px) clamp(15px, 4vw, 24px);
+      border-radius: 50px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-hover);
+      z-index: 9999;
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid white;
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(0.9rem, 3vw, 1rem);
+    }
+
+    /* ========== رسالة الأوفلاين ========== */
+    #offlineMessage {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #ff4444;
+      color: white;
+      padding: clamp(10px, 3vw, 12px) clamp(15px, 4vw, 24px);
+      border-radius: 50px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 9999;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.9rem, 3vw, 1rem);
+    }
+
+    /* ========== أنيميشن ========== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    /* ========== تحسينات للهاتف ========== */
+    @media (max-width: 992px) {
+      .desktop-nav { display: none; }
+      .mobile-nav-toggle { display: flex; }
+    }
+
+    @media (max-width: 768px) {
+      .article-meta-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .meta-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .action-buttons {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      
+      .interaction-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .interaction-buttons {
+        width: 100%;
+      }
+      
+      .interaction-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      
+      .comment-content,
+      .comment-footer {
+        padding-right: 0;
+      }
+      
+      .replies-list {
+        margin-right: 0;
+        padding-right: 15px;
+      }
+      
+      .reply-content,
+      .reply-actions {
+        padding-right: 0;
+      }
+      
+      .suggested-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .meta-info {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .action-buttons {
+        justify-content: center;
+      }
+      
+      .interaction-buttons {
+        flex-direction: column;
+      }
+      
+      .share-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* تحسينات للأجهزة ذات notch */
+    @supports (padding-top: env(safe-area-inset-top)) {
+      .main-header {
+        padding-top: env(safe-area-inset-top);
+        height: calc(clamp(60px, 10vw, 80px) + env(safe-area-inset-top));
+      }
+      
+      .main-content {
+        padding-top: calc(clamp(60px, 10vw, 80px) + env(safe-area-inset-top));
+      }
+      
+      .mobile-nav {
+        top: calc(clamp(60px, 10vw, 80px) + env(safe-area-inset-top));
+        height: calc(100vh - clamp(60px, 10vw, 80px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      
+      #installPWA,
+      #offlineMessage {
+        bottom: calc(20px + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== شاشة التحميل ========== -->
+  <div class="loading" id="loadingScreen">
+    <img id="loadingLogo" src="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg" alt="كيان شباب الوطن" class="loading-logo">
+    <div class="loading-text" id="loadingTitle">كيان شباب الوطن</div>
+  </div>
+
+  <!-- ========== الهيدر ========== -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="logo-section">
+        <img id="siteLogo" src="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg" alt="كيان شباب الوطن" class="logo-img">
+        <div class="logo-text">
+          <h1 id="siteName">كيان شباب الوطن</h1>
+          <p id="siteMotto">يد تبني...يد تحمي</p>
+        </div>
+      </div>
+      
+      <!-- القائمة العلوية -->
+      <nav class="desktop-nav">
+        <div class="nav-links">
+          <a href="index.html"><i class="fas fa-home"></i> الرئيسية</a>
+          
+          <div class="dropdown">
+            <a href="#" class="dropdown-toggle"><i class="fas fa-ellipsis-h"></i> المزيد</a>
+            <div class="dropdown-menu">
+              <a href="akhbar.html" class="dropdown-item"><i class="fas fa-newspaper"></i> آخر الأخبار</a>
+              <a href="maqalat.html" class="dropdown-item"><i class="fas fa-file-alt"></i> المقالات</a>
+              <a href="afkar.html" class="dropdown-item"><i class="fas fa-lightbulb"></i> الأفكار</a>
+              <a href="tadrebat.html" class="dropdown-item"><i class="fas fa-graduation-cap"></i> التدريبات والدراسة</a>
+              <a href="ahkam.html" class="dropdown-item"><i class="fas fa-gavel"></i> الشروط والأحكام</a>
+              <a href="olia.html" class="dropdown-item"><i class="fas fa-user-tie"></i> الهيئة العليا</a>
+              <a href="ahdaf.html" class="dropdown-item"><i class="fas fa-bullseye"></i> الأهداف والمميزات</a>
+            </div>
+          </div>
+          
+          <a href="kaian.html"><i class="fas fa-info-circle"></i> عن الكيان</a>
+          <a href="anshita.html"><i class="fas fa-calendar-alt"></i> الفعاليات والأنشطة</a>
+          <a href="tawasl.html"><i class="fas fa-envelope"></i> تواصل معنا</a>
+        </div>
+        
+        <!-- زر الثيم -->
+        <button class="theme-toggle" id="themeToggleDesktop" title="تبديل الوضع">
+          <i class="fas fa-moon"></i>
+        </button>
+        
+        <!-- زر انضم إلينا -->
+        <a href="login.html" class="cta-button" id="joinButton">
+          <i class="fas fa-user-plus"></i>
+          <span id="joinText">انضم إلينا</span>
+        </a>
+      </nav>
+      
+      <!-- زر القائمة المتنقلة -->
+      <button class="mobile-nav-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    
+    <!-- القائمة المتنقلة -->
+    <div class="mobile-nav" id="mobileNav">
+      <div class="mobile-nav-item">
+        <button class="mobile-nav-link" id="themeToggleMobile">
+          <i class="fas fa-moon"></i>
+          <span>تبديل الوضع</span>
+          <i class="fas fa-adjust" style="margin-right: auto;"></i>
+        </button>
+      </div>
+      
+      <div class="mobile-nav-item">
+        <a href="index.html" class="mobile-nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+      </div>
+      
+      <div class="mobile-nav-item mobile-dropdown">
+        <button class="mobile-dropdown-toggle" id="mobileMoreToggle">
+          <span><i class="fas fa-ellipsis-h"></i> المزيد</span>
+          <i class="fas fa-chevron-down" id="mobileMoreIcon"></i>
+        </button>
+        <div class="mobile-dropdown-menu" id="mobileMoreMenu">
+          <a href="akhbar.html" class="dropdown-item"><i class="fas fa-newspaper"></i> آخر الأخبار</a>
+          <a href="maqalat.html" class="dropdown-item"><i class="fas fa-file-alt"></i> المقالات</a>
+          <a href="afkar.html" class="dropdown-item"><i class="fas fa-lightbulb"></i> الأفكار</a>
+          <a href="tadrebat.html" class="dropdown-item"><i class="fas fa-graduation-cap"></i> التدريبات والدراسة</a>
+          <a href="ahkam.html" class="dropdown-item"><i class="fas fa-gavel"></i> الشروط والأحكام</a>
+          <a href="olia.html" class="dropdown-item"><i class="fas fa-user-tie"></i> الهيئة العليا</a>
+          <a href="ahdaf.html" class="dropdown-item"><i class="fas fa-bullseye"></i> الأهداف والمميزات</a>
+        </div>
+      </div>
+      
+      <div class="mobile-nav-item">
+        <a href="kaian.html" class="mobile-nav-link"><i class="fas fa-info-circle"></i> عن الكيان</a>
+      </div>
+      <div class="mobile-nav-item">
+        <a href="anshita.html" class="mobile-nav-link"><i class="fas fa-calendar-alt"></i> الفعاليات والأنشطة</a>
+      </div>
+      <div class="mobile-nav-item">
+        <a href="tawasl.html" class="mobile-nav-link"><i class="fas fa-envelope"></i> تواصل معنا</a>
+      </div>
+      
+      <div class="mobile-nav-item" id="mobileJoinItem">
+        <a href="login.html" class="mobile-nav-link" id="mobileJoinLink" style="background: var(--gradient-primary); color: white;">
+          <i class="fas fa-user-plus"></i>
+          <span id="mobileJoinText">انضم إلينا</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== المحتوى الرئيسي ========== -->
+  <main class="main-content" id="mainContent">
+    <!-- محتوى الخبر سيكون هنا -->
+  </main>
+
+  <!-- ========== نافذة المشاركة ========== -->
+  <div class="share-modal" id="shareModal">
+    <div class="share-content">
+      <div class="share-header">
+        <h3><i class="fas fa-share-alt"></i> مشاركة الخبر</h3>
+        <button class="share-close" onclick="closeShareModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="share-options">
+        <div class="share-option whatsapp" onclick="shareViaWhatsApp()">
+          <i class="fab fa-whatsapp"></i>
+          <span>واتساب</span>
+        </div>
+        <div class="share-option facebook" onclick="shareViaFacebook()">
+          <i class="fab fa-facebook"></i>
+          <span>فيسبوك</span>
+        </div>
+        <div class="share-option twitter" onclick="shareViaTwitter()">
+          <i class="fab fa-twitter"></i>
+          <span>تويتر</span>
+        </div>
+        <div class="share-option copy" onclick="copyLink()">
+          <i class="fas fa-link"></i>
+          <span>نسخ الرابط</span>
+        </div>
+      </div>
+      <div class="share-link">
+        <input type="text" id="shareLinkInput" readonly>
+        <button onclick="copyLink()">نسخ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== الفوتر ========== -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <div class="footer-column">
+        <img id="footerLogo" src="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg" alt="كيان شباب الوطن" class="logo-img" style="width: 80px; height: 80px; margin-bottom: 20px;">
+        <p style="color: var(--text-muted); line-height: 1.7;" id="footerDescription">منصة وطنية تهدف إلى تمكين الشباب، وتعزيز الانتماء الوطني، وبناء قدرات الأجيال القادمة.</p>
+        <div class="social-section">
+          <div class="social-section-title">تابعونا على:</div>
+          <div class="social-icons" id="socialIcons"></div>
+        </div>
+      </div>
+      
+      <div class="footer-column">
+        <h3>روابط سريعة</h3>
+        <ul class="footer-links">
+          <li><a href="index.html"><i class="fas fa-chevron-left"></i> الرئيسية</a></li>
+          <li><a href="kaian.html"><i class="fas fa-chevron-left"></i> عن الكيان</a></li>
+          <li><a href="ahdaf.html"><i class="fas fa-chevron-left"></i> الأهداف والمميزات</a></li>
+          <li><a href="anshita.html"><i class="fas fa-chevron-left"></i> الفعاليات والأنشطة</a></li>
+          <li><a href="tawasl.html"><i class="fas fa-chevron-left"></i> تواصل معنا</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-column">
+        <h3>خدماتنا</h3>
+        <ul class="footer-links">
+          <li><a href="akhbar.html"><i class="fas fa-chevron-left"></i> آخر الأخبار</a></li>
+          <li><a href="maqalat.html"><i class="fas fa-chevron-left"></i> المقالات</a></li>
+          <li><a href="afkar.html"><i class="fas fa-chevron-left"></i> الأفكار</a></li>
+          <li><a href="tadrebat.html"><i class="fas fa-chevron-left"></i> التدريبات والدراسة</a></li>
+          <li><a href="ahkam.html"><i class="fas fa-chevron-left"></i> الشروط والأحكام</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-column">
+        <h3>معلومات التواصل</h3>
+        <div class="footer-info">
+          <p><i class="fas fa-map-marker-alt"></i> <span id="footerLocation">مصر</span></p>
+          <p><i class="fas fa-phone"></i> <span id="footerPhone">0</span></p>
+          <p><i class="fas fa-envelope"></i> <span id="footerEmail">0</span></p>
+          <p><i class="fas fa-clock"></i> <span id="footerHours">0</span></p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p id="copyrightText">© كيان شباب الوطن. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================
+    // FIREBASE CONFIGURATION
+    // ============================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+      authDomain: "bashar-kaian.firebaseapp.com",
+      projectId: "bashar-kaian",
+      storageBucket: "bashar-kaian.firebasestorage.app",
+      messagingSenderId: "955237848826",
+      appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+      measurementId: "G-4DJR2X7PFH"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ============================================
+    // DOM ELEMENTS
+    // ============================================
+    const loadingScreen = document.getElementById('loadingScreen');
+    const loadingLogo = document.getElementById('loadingLogo');
+    const loadingTitle = document.getElementById('loadingTitle');
+    const themeToggleDesktop = document.getElementById('themeToggleDesktop');
+    const themeToggleMobile = document.getElementById('themeToggleMobile');
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileMoreToggle = document.getElementById('mobileMoreToggle');
+    const mobileMoreIcon = document.getElementById('mobileMoreIcon');
+    const mobileMoreMenu = document.getElementById('mobileMoreMenu');
+    const joinButton = document.getElementById('joinButton');
+    const joinText = document.getElementById('joinText');
+    const favicon = document.getElementById('favicon');
+    const mobileJoinLink = document.getElementById('mobileJoinLink');
+    const mobileJoinText = document.getElementById('mobileJoinText');
+    const siteLogo = document.getElementById('siteLogo');
+    const siteName = document.getElementById('siteName');
+    const siteMotto = document.getElementById('siteMotto');
+    const footerLogo = document.getElementById('footerLogo');
+    const footerDescription = document.getElementById('footerDescription');
+    const socialIcons = document.getElementById('socialIcons');
+    const footerLocation = document.getElementById('footerLocation');
+    const footerPhone = document.getElementById('footerPhone');
+    const footerEmail = document.getElementById('footerEmail');
+    const footerHours = document.getElementById('footerHours');
+    const copyrightText = document.getElementById('copyrightText');
+    const mainContent = document.getElementById('mainContent');
+    const shareModal = document.getElementById('shareModal');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+
+    // ============================================
+    // المتغيرات العامة
+    // ============================================
+    let settings = {};
+    let currentNewsId = null;
+    let currentNews = null;
+    let currentUser = null;
+    let currentShareUrl = '';
+    let userLikedNews = false;
+    let userLikes = {
+      news: {},
+      comments: {},
+      replies: {}
+    };
+
+    // ============================================
+    // THEME MANAGEMENT
+    // ============================================
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('kaian-site-theme');
+      const hour = new Date().getHours();
+      
+      if (savedTheme === 'dark') {
+        enableDarkMode();
+      } else if (savedTheme === 'light') {
+        enableLightMode();
+      } else {
+        hour >= 18 || hour < 6 ? enableDarkMode() : enableLightMode();
+      }
+    }
+
+    function enableDarkMode() {
+      document.body.classList.add('dark-mode');
+      document.querySelectorAll('.theme-toggle i, #themeToggleMobile i:first-child').forEach(icon => {
+        if (icon) icon.className = 'fas fa-sun';
+      });
+      localStorage.setItem('kaian-site-theme', 'dark');
+    }
+
+    function enableLightMode() {
+      document.body.classList.remove('dark-mode');
+      document.querySelectorAll('.theme-toggle i, #themeToggleMobile i:first-child').forEach(icon => {
+        if (icon) icon.className = 'fas fa-moon';
+      });
+      localStorage.setItem('kaian-site-theme', 'light');
+    }
+
+    function toggleTheme() {
+      document.body.classList.contains('dark-mode') ? enableLightMode() : enableDarkMode();
+    }
+
+    themeToggleDesktop.addEventListener('click', toggleTheme);
+    themeToggleMobile.addEventListener('click', toggleTheme);
+
+    // ============================================
+    // MOBILE NAVIGATION
+    // ============================================
+    function closeMobileNav() {
+      mobileNav.classList.remove('active');
+      mobileToggle.querySelector('i').className = 'fas fa-bars';
+      mobileMoreMenu.classList.remove('active');
+      if (mobileMoreIcon) mobileMoreIcon.className = 'fas fa-chevron-down';
+    }
+
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileNav.classList.toggle('active');
+      const icon = mobileToggle.querySelector('i');
+      icon.className = mobileNav.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+      
+      if (!mobileNav.classList.contains('active')) {
+        mobileMoreMenu.classList.remove('active');
+        if (mobileMoreIcon) mobileMoreIcon.className = 'fas fa-chevron-down';
+      }
+    });
+
+    mobileMoreToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      mobileMoreMenu.classList.toggle('active');
+      mobileMoreIcon.className = mobileMoreMenu.classList.contains('active') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+    });
+
+    document.querySelectorAll('.mobile-nav-link, .dropdown-item').forEach(link => {
+      link.addEventListener('click', (e) => {
+        if (link.id === 'themeToggleMobile') return;
+        closeMobileNav();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileNav.contains(e.target) && !mobileToggle.contains(e.target)) {
+        closeMobileNav();
+      }
+    });
+
+    // ============================================
+    // SESSION MANAGEMENT
+    // ============================================
+    function checkUserSession() {
+      let userData = null;
+      const userSession = localStorage.getItem('kaian-user-session');
+      
+      if (userSession) {
+        try { userData = JSON.parse(userSession); } 
+        catch (error) { console.error('User session error:', error); }
+      } else {
+        const adminSession = localStorage.getItem('kaian-admin-session');
+        if (adminSession) {
+          try { userData = JSON.parse(adminSession); } 
+          catch (error) { console.error('Admin session error:', error); }
+        }
+      }
+      
+      if (userData) {
+        currentUser = userData;
+        const userName = userData.displayName || userData.username || 'مستخدم';
+        joinText.textContent = `مرحباً ${userName}`;
+        joinButton.href = 'profile.html';
+        mobileJoinText.textContent = `مرحباً ${userName}`;
+        mobileJoinLink.href = 'profile.html';
+      } else {
+        currentUser = null;
+        joinText.textContent = 'انضم إلينا';
+        joinButton.href = 'login.html';
+        mobileJoinText.textContent = 'انضم إلينا';
+        mobileJoinLink.href = 'login.html';
+      }
+    }
+
+    // ============================================
+    // LOAD SITE SETTINGS
+    // ============================================
+    async function loadSiteSettings() {
+      try {
+        const settingsDoc = await db.collection('site_settings').doc('main_settings').get();
+        
+        if (settingsDoc.exists) {
+          settings = settingsDoc.data();
+          updateSiteSettings(settings);
+        }
+      } catch (error) {
+        console.error('Error loading settings:', error);
+        setDefaultSettings();
+      }
+    }
+
+    function updateSiteSettings(settings) {
+      if (settings.siteName) {
+        siteName.textContent = settings.siteName;
+        document.title = `${settings.siteName} - عرض الخبر`;
+        loadingTitle.textContent = settings.siteName;
+      }
+      
+      if (settings.logoUrl) {
+        [siteLogo, footerLogo, loadingLogo].forEach(el => {
+          if (el) el.src = settings.logoUrl;
+        });
+        favicon.href = settings.faviconUrl || settings.logoUrl;
+      }
+      
+      siteMotto.textContent = settings.motto || "يد تبني...يد تحمي";
+      footerDescription.textContent = settings.description ? 
+        (settings.description.length > 100 ? settings.description.substring(0, 100) + '...' : settings.description) 
+        : footerDescription.textContent;
+      
+      if (settings.contactInfo) {
+        const updateContact = (el, value) => { if (el) el.textContent = value || 'معلومات غير متوفرة'; };
+        updateContact(footerLocation, settings.contactInfo.location);
+        updateContact(footerPhone, settings.contactInfo.phone);
+        updateContact(footerEmail, settings.contactInfo.email);
+        updateContact(footerHours, settings.contactInfo.hours);
+      }
+      
+      if (settings.socialMedia) updateSocialLinks(settings.socialMedia);
+      if (settings.copyright) copyrightText.textContent = settings.copyright;
+    }
+
+    function updateSocialLinks(socialMedia) {
+      if (!socialIcons) return;
+      
+      socialIcons.innerHTML = '';
+      const platforms = [
+        { key: 'whatsapp', icon: 'fab fa-whatsapp', label: 'واتساب', cls: 'whatsapp' },
+        { key: 'instagram', icon: 'fab fa-instagram', label: 'إنستجرام', cls: 'instagram' },
+        { key: 'facebook', icon: 'fab fa-facebook-f', label: 'فيسبوك', cls: 'facebook' },
+        { key: 'twitter', icon: 'fab fa-twitter', label: 'تويتر', cls: 'twitter' },
+        { key: 'youtube', icon: 'fab fa-youtube', label: 'يوتيوب', cls: 'youtube' },
+        { key: 'telegram', icon: 'fab fa-telegram', label: 'تلجرام', cls: 'telegram' }
+      ];
+      
+      let hasLinks = false;
+      platforms.forEach(p => {
+        if (socialMedia[p.key]) {
+          hasLinks = true;
+          const link = document.createElement('a');
+          link.href = socialMedia[p.key];
+          link.target = '_blank';
+          link.className = `social-icon ${p.cls}`;
+          link.title = p.label;
+          link.innerHTML = `<i class="${p.icon}"></i>`;
+          socialIcons.appendChild(link);
+        }
+      });
+      
+      if (!hasLinks) {
+        socialIcons.innerHTML = '<div style="color: #ccc; font-size: 0.9rem; text-align: center; width: 100%; padding: 10px;">تابعونا قريباً<br><small>سيتم إضافة وسائل التواصل قريباً</small></div>';
+      }
+    }
+
+    function setDefaultSettings() {
+      siteMotto.textContent = "يد تبني...يد تحمي";
+      loadingTitle.textContent = "كيان شباب الوطن";
+      copyrightText.textContent = "© كيان شباب الوطن. جميع الحقوق محفوظة.";
+      updateSocialLinks({});
+      
+      const defaultContact = "معلومات غير متوفرة";
+      [footerLocation, footerPhone, footerEmail, footerHours].forEach(el => {
+        if (el) el.textContent = defaultContact;
+      });
+    }
+
+    // ============================================
+    // LOAD NEWS BY ID
+    // ============================================
+    async function loadNewsById() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const newsId = urlParams.get('id');
+      
+      if (!newsId) {
+        showNotFound();
+        return;
+      }
+      
+      currentNewsId = newsId;
+      currentShareUrl = window.location.href;
+      
+      try {
+        loadingScreen.style.display = 'flex';
+        
+        const doc = await db.collection('news').doc(newsId).get();
+        
+        if (!doc.exists) {
+          showNotFound();
+          return;
+        }
+        
+        currentNews = {
+          id: doc.id,
+          ...doc.data()
+        };
+        
+        // تحميل إعجابات المستخدم
+        if (currentUser) {
+          await loadUserLikes();
+        }
+        
+        // زيادة عدد المشاهدات
+        await incrementView(newsId);
+        
+        // عرض الخبر
+        renderNews(currentNews);
+        
+        // تحميل التعليقات
+        await loadComments(newsId);
+        
+        // تحميل الأخبار المقترحة (5 أخبار عشوائية)
+        await loadSuggestedNews(newsId);
+        
+      } catch (error) {
+        console.error('Error loading news:', error);
+        showNotFound();
+      } finally {
+        setTimeout(() => {
+          loadingScreen.style.opacity = '0';
+          setTimeout(() => loadingScreen.style.display = 'none', 300);
+        }, 500);
+      }
+    }
+
+    async function loadUserLikes() {
+      if (!currentUser) return;
+      
+      try {
+        // إعجابات الأخبار
+        const newsLikes = await db.collection('likes')
+          .where('userId', '==', currentUser.username)
+          .get();
+        
+        newsLikes.forEach(doc => {
+          const data = doc.data();
+          if (data.type === 'news') {
+            userLikes.news[data.targetId] = true;
+            if (data.targetId === currentNewsId) {
+              userLikedNews = true;
+            }
+          } else if (data.type === 'comment') {
+            userLikes.comments[data.targetId] = true;
+          } else if (data.type === 'reply') {
+            userLikes.replies[data.targetId] = true;
+          }
+        });
+        
+      } catch (error) {
+        console.error('Error loading user likes:', error);
+      }
+    }
+
+    async function incrementView(newsId) {
+      try {
+        await db.collection('news').doc(newsId).update({
+          views: firebase.firestore.FieldValue.increment(1)
+        });
+      } catch (error) {
+        console.error('Error incrementing view:', error);
+      }
+    }
+
+    function renderNews(news) {
+      const date = news.createdAt ? news.createdAt.toDate() : new Date();
+      const formattedDate = formatDate(date);
+      const fullDate = date.toLocaleDateString('ar-EG', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      // صورة الخبر - إذا لم توجد، نخفي الصورة تماماً
+      const hasImage = news.imageUrl && news.imageUrl.trim() !== '';
+      
+      const likesCount = news.likes || 0;
+      
+      let imageHtml = '';
+      if (hasImage) {
+        imageHtml = `
+          <div class="article-image has-image">
+            <img src="${news.imageUrl}" alt="${news.title}" loading="lazy" onerror="this.parentElement.classList.remove('has-image'); this.remove();">
+          </div>
+        `;
+      }
+      
+      const html = `
+        <article class="article-section">
+          <span class="article-category">أخبار الكيان</span>
+          <h1 class="article-title">${news.title || 'بدون عنوان'}</h1>
+          
+          <!-- شريط المعلومات مع عدد التعليقات -->
+          <div class="article-meta-bar">
+            <div class="meta-info">
+              <div class="meta-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span><strong>${fullDate}</strong></span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-eye"></i>
+                <span><strong>${news.views || 0}</strong> مشاهدة</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-heart"></i>
+                <span><strong id="metaLikes">${likesCount}</strong> إعجاب</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-comment"></i>
+                <span><strong id="metaComments">0</strong> تعليق</span>
+              </div>
+            </div>
+            
+            <div class="action-buttons">
+              <button class="action-btn like-btn ${userLikedNews ? 'active' : ''}" onclick="toggleLike()" id="likeBtn" ${!currentUser ? 'disabled' : ''}>
+                <i class="fas fa-heart"></i>
+                <span id="likeText">${userLikedNews ? 'تم الإعجاب' : 'إعجاب'}</span>
+              </button>
+              <button class="action-btn share-btn" onclick="openShareModal()">
+                <i class="fas fa-share-alt"></i>
+                مشاركة
+              </button>
+              <a href="akhbar.html" class="action-btn back-btn">
+                <i class="fas fa-arrow-right"></i>
+                العودة
+              </a>
+            </div>
+          </div>
+          
+          <!-- صورة الخبر (تظهر فقط إذا وجدت) -->
+          ${imageHtml}
+          
+          <!-- محتوى الخبر -->
+          <div class="article-content">
+            ${news.content || ''}
+          </div>
+          
+          <!-- شريط التفاعلات -->
+          <div class="interaction-bar">
+            <div class="likes-summary">
+              <div class="likes-count-big">
+                <i class="fas fa-heart"></i>
+                <span class="likes-number" id="totalLikes">${likesCount}</span>
+                <span class="likes-label">إعجاب</span>
+              </div>
+            </div>
+            
+            <div class="interaction-buttons">
+              <button class="interaction-btn like-btn" onclick="toggleLike()" id="interactionLikeBtn" ${!currentUser ? 'disabled' : ''}>
+                <i class="fas fa-heart"></i>
+                <span id="interactionLikeText">${userLikedNews ? 'تم الإعجاب' : 'أعجبني'}</span>
+              </button>
+              <button class="interaction-btn share-btn" onclick="openShareModal()">
+                <i class="fas fa-share-alt"></i>
+                مشاركة
+              </button>
+            </div>
+          </div>
+          
+          <!-- قسم التعليقات -->
+          <div class="comments-section" id="commentsSection"></div>
+        </article>
+        
+        <section class="suggested-section" id="suggestedSection">
+          <div class="suggested-header">
+            <span class="suggested-badge">اقتراحات</span>
+            <h2 class="suggested-title">أخبار <span>قد تهمك</span></h2>
+          </div>
+          <div class="suggested-grid" id="suggestedGrid"></div>
+        </section>
+      `;
+      
+      mainContent.innerHTML = html;
+    }
+
+    // ============================================
+    // نظام الإعجابات (مرة واحدة فقط لكل مستخدم)
+    // ============================================
+    async function toggleLike() {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً للإعجاب');
+        return;
+      }
+      
+      if (!currentNewsId) return;
+      
+      try {
+        if (userLikedNews) {
+          // إلغاء الإعجاب
+          const likeQuery = await db.collection('likes')
+            .where('userId', '==', currentUser.username)
+            .where('targetId', '==', currentNewsId)
+            .where('type', '==', 'news')
+            .get();
+          
+          if (!likeQuery.empty) {
+            const batch = db.batch();
+            likeQuery.forEach(doc => batch.delete(doc.ref));
+            batch.update(db.collection('news').doc(currentNewsId), {
+              likes: firebase.firestore.FieldValue.increment(-1)
+            });
+            await batch.commit();
+          }
+          
+          userLikedNews = false;
+          delete userLikes.news[currentNewsId];
+        } else {
+          // إضافة إعجاب
+          await db.collection('likes').add({
+            userId: currentUser.username,
+            targetId: currentNewsId,
+            type: 'news',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          
+          await db.collection('news').doc(currentNewsId).update({
+            likes: firebase.firestore.FieldValue.increment(1)
+          });
+          
+          userLikedNews = true;
+          userLikes.news[currentNewsId] = true;
+        }
+        
+        // تحديث واجهة المستخدم
+        updateLikesUI();
+        
+      } catch (error) {
+        console.error('Error toggling like:', error);
+      }
+    }
+
+    function updateLikesUI() {
+      const metaLikes = document.getElementById('metaLikes');
+      const totalLikes = document.getElementById('totalLikes');
+      const likeBtn = document.getElementById('likeBtn');
+      const likeText = document.getElementById('likeText');
+      const interactionLikeBtn = document.getElementById('interactionLikeBtn');
+      const interactionLikeText = document.getElementById('interactionLikeText');
+      
+      const currentLikes = parseInt(metaLikes?.textContent || '0');
+      const newLikes = userLikedNews ? currentLikes + 1 : currentLikes - 1;
+      
+      if (metaLikes) metaLikes.textContent = newLikes;
+      if (totalLikes) totalLikes.textContent = newLikes;
+      
+      if (likeBtn) {
+        likeBtn.className = `action-btn like-btn ${userLikedNews ? 'active' : ''}`;
+        likeText.textContent = userLikedNews ? 'تم الإعجاب' : 'إعجاب';
+      }
+      
+      if (interactionLikeBtn) {
+        interactionLikeText.textContent = userLikedNews ? 'تم الإعجاب' : 'أعجبني';
+      }
+    }
+
+    // ============================================
+    // نظام التعليقات
+    // ============================================
+    async function loadComments(newsId) {
+      try {
+        const snapshot = await db.collection('comments')
+          .where('newsId', '==', newsId)
+          .where('parentId', '==', null)
+          .orderBy('createdAt', 'desc')
+          .get();
+        
+        const commentsSection = document.getElementById('commentsSection');
+        if (!commentsSection) return;
+        
+        const comments = [];
+        snapshot.forEach(doc => {
+          comments.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+        
+        // تحديث عدد التعليقات
+        const metaComments = document.getElementById('metaComments');
+        if (metaComments) {
+          metaComments.textContent = comments.length;
+        }
+        
+        // تحميل الردود لكل تعليق
+        for (let comment of comments) {
+          comment.replies = await loadReplies(newsId, comment.id);
+        }
+        
+        renderComments(comments, commentsSection);
+        
+      } catch (error) {
+        console.error('Error loading comments:', error);
+      }
+    }
+
+    async function loadReplies(newsId, commentId) {
+      try {
+        const snapshot = await db.collection('comments')
+          .where('newsId', '==', newsId)
+          .where('parentId', '==', commentId)
+          .orderBy('createdAt', 'asc')
+          .get();
+        
+        const replies = [];
+        snapshot.forEach(doc => {
+          replies.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+        
+        return replies;
+      } catch (error) {
+        console.error('Error loading replies:', error);
+        return [];
+      }
+    }
+
+    function renderComments(comments, container) {
+      const commentsCount = comments.length;
+      
+      let html = `
+        <div class="comments-header">
+          <div class="comments-title">
+            <i class="fas fa-comments"></i>
+            التعليقات
+          </div>
+          <span class="comments-count">${commentsCount}</span>
+        </div>
+      `;
+      
+      // نموذج إضافة تعليق (للمستخدمين فقط)
+      if (currentUser) {
+        html += `
+          <div class="add-comment">
+            <div class="user-info">
+              <i class="fas fa-user-circle"></i>
+              <span>مرحباً ${currentUser.displayName || currentUser.username}، يمكنك كتابة تعليقك الآن</span>
+            </div>
+            <textarea class="comment-textarea" id="newCommentContent" placeholder="اكتب تعليقك هنا..."></textarea>
+            <button class="comment-submit" onclick="addComment()">
+              <i class="fas fa-paper-plane"></i>
+              إضافة تعليق
+            </button>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="login-message">
+            <i class="fas fa-lock"></i>
+            <h3>تسجيل الدخول مطلوب</h3>
+            <p>يمكنك مشاهدة التعليقات، ولكن يجب تسجيل الدخول للمشاركة</p>
+            <a href="login.html" class="login-btn">
+              <i class="fas fa-sign-in-alt"></i>
+              تسجيل الدخول
+            </a>
+          </div>
+        `;
+      }
+      
+      html += '<div class="comments-list">';
+      
+      if (comments.length === 0) {
+        html += `
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <i class="fas fa-comment-slash" style="font-size: 48px; margin-bottom: 15px;"></i>
+            <p>لا توجد تعليقات بعد. كن أول من يعلق!</p>
+          </div>
+        `;
+      } else {
+        comments.forEach(comment => {
+          html += renderComment(comment);
+        });
+      }
+      
+      html += '</div>';
+      
+      container.innerHTML = html;
+    }
+
+    function renderComment(comment) {
+      const date = comment.createdAt ? comment.createdAt.toDate() : new Date();
+      const formattedDate = formatDate(date);
+      const commentLikes = comment.likes || 0;
+      const userLikedComment = userLikes.comments[comment.id] || false;
+      
+      let html = `
+        <div class="comment-card" id="comment-${comment.id}">
+          <div class="comment-header">
+            <div class="comment-user">
+              <div class="comment-avatar">
+                ${comment.userName ? comment.userName.charAt(0).toUpperCase() : 'م'}
+              </div>
+              <div class="comment-user-info">
+                <h4>${comment.userName || 'مستخدم'}</h4>
+                <div class="comment-date">
+                  <i class="far fa-clock"></i>
+                  ${formattedDate}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="comment-content">
+            ${comment.content}
+          </div>
+          <div class="comment-footer">
+            <button class="comment-action like ${userLikedComment ? 'active' : ''}" onclick="toggleCommentLike('${comment.id}')" ${!currentUser ? 'disabled' : ''}>
+              <i class="fas fa-heart"></i>
+              <span id="comment-likes-${comment.id}">${commentLikes}</span>
+            </button>
+            <button class="comment-action" onclick="showReplyForm('${comment.id}')" ${!currentUser ? 'disabled' : ''}>
+              <i class="fas fa-reply"></i>
+              رد
+            </button>
+          </div>
+          
+          <!-- نموذج الرد -->
+          <div class="add-reply" id="reply-form-${comment.id}" style="display: none;">
+            <div class="reply-input-group">
+              <input type="text" class="reply-input" id="reply-content-${comment.id}" placeholder="اكتب ردك...">
+              <button class="reply-submit" onclick="addReply('${comment.id}')">إرسال</button>
+            </div>
+          </div>
+      `;
+      
+      // إضافة الردود
+      if (comment.replies && comment.replies.length > 0) {
+        html += '<div class="replies-list">';
+        comment.replies.forEach(reply => {
+          html += renderReply(reply);
+        });
+        html += '</div>';
+      }
+      
+      html += '</div>';
+      
+      return html;
+    }
+
+    function renderReply(reply) {
+      const date = reply.createdAt ? reply.createdAt.toDate() : new Date();
+      const formattedDate = formatDate(date);
+      const replyLikes = reply.likes || 0;
+      const userLikedReply = userLikes.replies[reply.id] || false;
+      
+      return `
+        <div class="reply-card" id="reply-${reply.id}">
+          <div class="reply-header">
+            <div class="reply-user">
+              <div class="reply-avatar">
+                ${reply.userName ? reply.userName.charAt(0).toUpperCase() : 'م'}
+              </div>
+              <div class="reply-info">
+                <h5>${reply.userName || 'مستخدم'}</h5>
+                <div class="reply-date">
+                  <i class="far fa-clock"></i>
+                  ${formattedDate}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="reply-content">
+            ${reply.content}
+          </div>
+          <div class="reply-actions">
+            <button class="comment-action like ${userLikedReply ? 'active' : ''}" onclick="toggleReplyLike('${reply.id}')" ${!currentUser ? 'disabled' : ''}>
+              <i class="fas fa-heart"></i>
+              <span id="reply-likes-${reply.id}">${replyLikes}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================
+    // إضافة تعليق جديد
+    // ============================================
+    async function addComment() {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً');
+        return;
+      }
+      
+      if (!currentNewsId) return;
+      
+      const content = document.getElementById('newCommentContent')?.value.trim();
+      if (!content) {
+        alert('الرجاء كتابة تعليق');
+        return;
+      }
+      
+      try {
+        await db.collection('comments').add({
+          newsId: currentNewsId,
+          parentId: null,
+          content: content,
+          userName: currentUser.displayName || currentUser.username,
+          userId: currentUser.username,
+          likes: 0,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        document.getElementById('newCommentContent').value = '';
+        await loadComments(currentNewsId);
+        
+      } catch (error) {
+        console.error('Error adding comment:', error);
+        alert('حدث خطأ في إضافة التعليق');
+      }
+    }
+
+    // ============================================
+    // إضافة رد
+    // ============================================
+    async function addReply(commentId) {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً');
+        return;
+      }
+      
+      if (!currentNewsId || !commentId) return;
+      
+      const content = document.getElementById(`reply-content-${commentId}`)?.value.trim();
+      if (!content) {
+        alert('الرجاء كتابة الرد');
+        return;
+      }
+      
+      try {
+        await db.collection('comments').add({
+          newsId: currentNewsId,
+          parentId: commentId,
+          content: content,
+          userName: currentUser.displayName || currentUser.username,
+          userId: currentUser.username,
+          likes: 0,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        document.getElementById(`reply-content-${commentId}`).value = '';
+        document.getElementById(`reply-form-${commentId}`).style.display = 'none';
+        await loadComments(currentNewsId);
+        
+      } catch (error) {
+        console.error('Error adding reply:', error);
+        alert('حدث خطأ في إضافة الرد');
+      }
+    }
+
+    // ============================================
+    // إظهار/إخفاء نموذج الرد
+    // ============================================
+    function showReplyForm(commentId) {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً للرد');
+        return;
+      }
+      
+      const form = document.getElementById(`reply-form-${commentId}`);
+      if (form) {
+        form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+      }
+    }
+
+    // ============================================
+    // الإعجاب على التعليقات (مرة واحدة فقط)
+    // ============================================
+    async function toggleCommentLike(commentId) {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً');
+        return;
+      }
+      
+      if (userLikes.comments[commentId]) {
+        alert('لقد أعجبت بهذا التعليق من قبل');
+        return;
+      }
+      
+      try {
+        await db.collection('likes').add({
+          userId: currentUser.username,
+          targetId: commentId,
+          type: 'comment',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        const commentRef = db.collection('comments').doc(commentId);
+        await commentRef.update({
+          likes: firebase.firestore.FieldValue.increment(1)
+        });
+        
+        userLikes.comments[commentId] = true;
+        
+        const likesSpan = document.getElementById(`comment-likes-${commentId}`);
+        if (likesSpan) {
+          const currentLikes = parseInt(likesSpan.textContent) || 0;
+          likesSpan.textContent = currentLikes + 1;
+        }
+        
+        // تحديث حالة الزر
+        const likeButton = document.querySelector(`#comment-${commentId} .comment-action.like`);
+        if (likeButton) {
+          likeButton.classList.add('active');
+        }
+        
+      } catch (error) {
+        console.error('Error liking comment:', error);
+      }
+    }
+
+    // ============================================
+    // الإعجاب على الردود (مرة واحدة فقط)
+    // ============================================
+    async function toggleReplyLike(replyId) {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً');
+        return;
+      }
+      
+      if (userLikes.replies[replyId]) {
+        alert('لقد أعجبت بهذا الرد من قبل');
+        return;
+      }
+      
+      try {
+        await db.collection('likes').add({
+          userId: currentUser.username,
+          targetId: replyId,
+          type: 'reply',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        const replyRef = db.collection('comments').doc(replyId);
+        await replyRef.update({
+          likes: firebase.firestore.FieldValue.increment(1)
+        });
+        
+        userLikes.replies[replyId] = true;
+        
+        const likesSpan = document.getElementById(`reply-likes-${replyId}`);
+        if (likesSpan) {
+          const currentLikes = parseInt(likesSpan.textContent) || 0;
+          likesSpan.textContent = currentLikes + 1;
+        }
+        
+        // تحديث حالة الزر
+        const likeButton = document.querySelector(`#reply-${replyId} .comment-action.like`);
+        if (likeButton) {
+          likeButton.classList.add('active');
+        }
+        
+      } catch (error) {
+        console.error('Error liking reply:', error);
+      }
+    }
+
+    // ============================================
+    // تحميل الأخبار المقترحة (5 أخبار عشوائية)
+    // ============================================
+    async function loadSuggestedNews(currentNewsId) {
+      try {
+        const snapshot = await db.collection('news')
+          .where('status', '==', 'published')
+          .get();
+        
+        const suggestedGrid = document.getElementById('suggestedGrid');
+        if (!suggestedGrid) return;
+        
+        // تجميع الأخبار ما عدا الحالي
+        const allNews = [];
+        snapshot.forEach(doc => {
+          if (doc.id !== currentNewsId) {
+            allNews.push({
+              id: doc.id,
+              ...doc.data()
+            });
+          }
+        });
+        
+        // خلط عشوائي واختيار 5 أخبار
+        const shuffled = allNews.sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 5);
+        
+        let html = '';
+        
+        selected.forEach(news => {
+          const hasImage = news.imageUrl && news.imageUrl.trim() !== '';
+          
+          html += `
+            <a href="ardkhabar.html?id=${news.id}" class="suggested-card">
+              ${hasImage ? `
+                <div class="suggested-image has-image">
+                  <img src="${news.imageUrl}" alt="${news.title}" loading="lazy" onerror="this.parentElement.classList.remove('has-image');">
+                </div>
+              ` : ''}
+              <div class="suggested-content">
+                <h3 class="suggested-card-title">${news.title || 'بدون عنوان'}</h3>
+                <div class="suggested-meta">
+                  <i class="fas fa-eye"></i>
+                  ${news.views || 0} مشاهدة
+                </div>
+              </div>
+            </a>
+          `;
+        });
+        
+        if (html === '') {
+          html = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">لا توجد أخبار مقترحة</div>';
+        }
+        
+        suggestedGrid.innerHTML = html;
+        
+      } catch (error) {
+        console.error('Error loading suggested news:', error);
+      }
+    }
+
+    // ============================================
+    // عرض خطأ
+    // ============================================
+    function showNotFound() {
+      mainContent.innerHTML = `
+        <div class="not-found">
+          <i class="fas fa-newspaper"></i>
+          <h2>الخبر غير موجود</h2>
+          <p>عذراً، الخبر الذي تبحث عنه غير موجود أو تم حذفه</p>
+          <a href="akhbar.html" class="not-found-btn">
+            <i class="fas fa-arrow-right"></i>
+            العودة للأخبار
+          </a>
+        </div>
+      `;
+      
+      loadingScreen.style.display = 'none';
+    }
+
+    // ============================================
+    // دوال المشاركة (متاحة للجميع)
+    // ============================================
+    function openShareModal() {
+      shareLinkInput.value = currentShareUrl;
+      shareModal.classList.add('active');
+    }
+
+    function closeShareModal() {
+      shareModal.classList.remove('active');
+    }
+
+    function shareViaWhatsApp() {
+      const text = encodeURIComponent(`شاهد هذا الخبر من ${siteName.textContent}`);
+      const url = encodeURIComponent(currentShareUrl);
+      window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+    }
+
+    function shareViaFacebook() {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentShareUrl)}`, '_blank');
+    }
+
+    function shareViaTwitter() {
+      const text = encodeURIComponent('شاهد هذا الخبر من كيان شباب الوطن');
+      window.open(`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(currentShareUrl)}`, '_blank');
+    }
+
+    function copyLink() {
+      shareLinkInput.select();
+      shareLinkInput.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      alert('تم نسخ الرابط بنجاح');
+    }
+
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) closeShareModal();
+    });
+
+    // ============================================
+    // تنسيق التاريخ
+    // ============================================
+    function formatDate(date) {
+      const now = new Date();
+      const diff = now - date;
+      
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      
+      if (minutes < 1) return 'الآن';
+      if (minutes < 60) return `قبل ${minutes} دقيقة`;
+      if (hours < 24) return `قبل ${hours} ساعة`;
+      if (days < 7) return `قبل ${days} يوم`;
+      
+      return date.toLocaleDateString('ar-EG');
+    }
+
+    // ============================================
+    // PWA
+    // ============================================
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(console.error);
+        });
+      }
+    }
+
+    // ============================================
+    // OFFLINE
+    // ============================================
+    window.addEventListener('offline', () => {
+      if (!document.getElementById('offlineMessage')) {
+        const offlineMsg = document.createElement('div');
+        offlineMsg.id = 'offlineMessage';
+        offlineMsg.innerHTML = '<i class="fas fa-wifi"></i> لا يوجد اتصال بالإنترنت';
+        document.body.appendChild(offlineMsg);
+      }
+    });
+
+    window.addEventListener('online', () => {
+      const offlineMsg = document.getElementById('offlineMessage');
+      if (offlineMsg) offlineMsg.remove();
+    });
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initializeTheme();
+      checkUserSession();
+      await loadSiteSettings();
+      await loadNewsById();
+      registerServiceWorker();
+      
+      setInterval(checkUserSession, 5000);
+    });
+
+    // دوال عامة
+    window.toggleLike = toggleLike;
+    window.addComment = addComment;
+    window.addReply = addReply;
+    window.showReplyForm = showReplyForm;
+    window.toggleCommentLike = toggleCommentLike;
+    window.toggleReplyLike = toggleReplyLike;
+    window.openShareModal = openShareModal;
+    window.closeShareModal = closeShareModal;
+    window.shareViaWhatsApp = shareViaWhatsApp;
+    window.shareViaFacebook = shareViaFacebook;
+    window.shareViaTwitter = shareViaTwitter;
+    window.copyLink = copyLink;
+  </script>
+</body>
+</html>

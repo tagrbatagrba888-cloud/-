@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة الهيئة العليا - كيان شباب الوطن</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    
+    <!-- أيقونة الموقع -->
+    <link rel="icon" type="image/x-icon" href="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        /* ========== المتغيرات الأساسية ========== */
+        :root {
+            --primary-color: #c4161c;
+            --primary-dark: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-dark: #1d4d54;
+            --secondary-light: #3a8d9a;
+            --accent-color: #d4a017;
+            --accent-dark: #b08612;
+            --accent-light: #e6b730;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --text-light: #ffffff;
+            
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            
+            --card-bg: #ffffff;
+            --header-bg: #ffffff;
+            
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+            --gradient-accent: linear-gradient(135deg, #d4a017 0%, #b08612 100%);
+            --gradient-success: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            --gradient-danger: linear-gradient(135deg, #dc3545 0%, #a71d2a 100%);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* النمط الليلي */
+        body.dark-mode {
+            --primary-color: #e63946;
+            --primary-dark: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-dark: #2a6e78;
+            --secondary-light: #4db5c4;
+            --accent-color: #e6b730;
+            --accent-dark: #d4a017;
+            --accent-light: #f3d264;
+            
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --text-light: #ffffff;
+            
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+            
+            --card-bg: #1e1e1e;
+            --header-bg: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* ========== تحميل شاشة البداية ========== */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+
+        .loading-text {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: 800;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ========== الهيدر ========== */
+        .main-header {
+            background-color: var(--header-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--primary-color);
+            transition: var(--transition);
+            height: 80px;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+
+        .logo-text p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* ========== القائمة العلوية ========== */
+        .desktop-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .desktop-nav {
+                display: none;
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            position: relative;
+            padding: 5px 0;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* ========== القائمة المنسدلة ========== */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dropdown-toggle::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .dropdown:hover .dropdown-toggle::after {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            min-width: 220px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            padding: 10px 0;
+            display: none;
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 15px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            margin-left: 10px;
+        }
+
+        /* ========== زر الثيم ========== */
+        .theme-toggle {
+            background: var(--gradient-primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* ========== زر العودة ========== */
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* ========== القائمة المتنقلة ========== */
+        .mobile-nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--primary-color);
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .mobile-nav-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        .mobile-nav {
+            position: fixed;
+            top: 80px;
+            right: -100%;
+            width: 100%;
+            height: calc(100vh - 80px);
+            background: var(--bg-primary);
+            transition: right 0.3s ease;
+            z-index: 999;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .mobile-nav.active {
+            right: 0;
+        }
+
+        .mobile-nav-item {
+            margin-bottom: 10px;
+        }
+
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: var(--radius);
+            background: var(--bg-secondary);
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .mobile-nav-link:hover {
+            background: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .mobile-nav-link i {
+            margin-left: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .mobile-dropdown {
+            margin-bottom: 10px;
+        }
+
+        .mobile-dropdown-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: var(--radius);
+            background: var(--bg-secondary);
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .mobile-dropdown-toggle:hover {
+            background: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .mobile-dropdown-menu {
+            padding-right: 20px;
+            margin-top: 10px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .mobile-dropdown-menu.active {
+            display: block;
+        }
+
+        /* ========== المحتوى الرئيسي ========== */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* ========== رأس الصفحة ========== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-title i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .page-title h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .page-title p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .admin-badge {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ========== قسم الرئيس ========== */
+        .president-section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .section-title i {
+            color: var(--accent-color);
+        }
+
+        .president-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .president-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .president-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .president-image {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--secondary-dark) 100%);
+        }
+
+        .president-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .president-card:hover .president-image img {
+            transform: scale(1.05);
+        }
+
+        .president-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        .president-info {
+            padding: 20px;
+        }
+
+        .president-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .president-bio {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ========== قسم الأعضاء ========== */
+        .members-section {
+            margin-bottom: 40px;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .members-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .member-image {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--secondary-dark) 100%);
+        }
+
+        .member-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .member-card:hover .member-image img {
+            transform: scale(1.05);
+        }
+
+        .member-info {
+            padding: 20px;
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .member-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .member-bio {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ========== أزرار التحكم ========== */
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            padding: 15px 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .delete-btn {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .add-card {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-card:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-tertiary);
+            transform: translateY(-5px);
+        }
+
+        .add-card i {
+            font-size: 3rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .add-card span {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* ========== النوافذ المنبثقة ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .form-group label i {
+            color: var(--primary-color);
+            margin-left: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ========== طرق رفع الصور ========== */
+        .image-upload-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .upload-option {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .upload-option.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        .upload-option i {
+            font-size: 1.2rem;
+            margin-left: 5px;
+        }
+
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: var(--radius);
+            border: 3px solid var(--border-color);
+            overflow: hidden;
+            margin: 20px auto;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview i {
+            font-size: 3rem;
+            color: var(--text-muted);
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            background: var(--bg-secondary);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* ========== Empty State ========== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            border: 2px dashed var(--border-color);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .page-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .president-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 10px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .image-upload-options {
+                flex-direction: column;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== شاشة التحميل ========== -->
+    <div class="loading" id="loadingScreen">
+        <img id="loadingLogo" src="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg" alt="كيان شباب الوطن" class="loading-logo">
+        <div class="loading-text" id="loadingTitle">كيان شباب الوطن</div>
+    </div>
+
+    <!-- ========== الهيدر ========== -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-section">
+                <img id="siteLogo" src="https://i.ibb.co/5htPZnRQ/Picsart-26-02-08-18-54-30-292.jpg" alt="كيان شباب الوطن" class="logo-img">
+                <div class="logo-text">
+                    <h1 id="siteName">كيان شباب الوطن</h1>
+                    <p id="siteMotto">يد تبني... يد تحمي</p>
+                </div>
+            </div>
+            
+            <!-- القائمة العلوية -->
+            <nav class="desktop-nav">
+                <div class="nav-links">
+                    <a href="index.html"><i class="fas fa-home"></i> الرئيسية</a>
+                    
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle"><i class="fas fa-ellipsis-h"></i> المزيد</a>
+                        <div class="dropdown-menu">
+                            <a href="akhbar.html" class="dropdown-item"><i class="fas fa-newspaper"></i> آخر الأخبار</a>
+                            <a href="maqalat.html" class="dropdown-item"><i class="fas fa-file-alt"></i> المقالات</a>
+                            <a href="afkar.html" class="dropdown-item"><i class="fas fa-lightbulb"></i> الأفكار</a>
+                            <a href="tadrebat.html" class="dropdown-item"><i class="fas fa-graduation-cap"></i> التدريبات والدراسة</a>
+                            <a href="ahkam.html" class="dropdown-item"><i class="fas fa-gavel"></i> الشروط والأحكام</a>
+                            <a href="olia.html" class="dropdown-item active"><i class="fas fa-user-tie"></i> الهيئة العليا</a>
+                            <a href="ahdaf.html" class="dropdown-item"><i class="fas fa-bullseye"></i> الأهداف والمميزات</a>
+                        </div>
+                    </div>
+                    
+                    <a href="kaian.html"><i class="fas fa-info-circle"></i> عن الكيان</a>
+                    <a href="anshita.html"><i class="fas fa-calendar-alt"></i> الفعاليات والأنشطة</a>
+                    <a href="tawasl.html"><i class="fas fa-envelope"></i> تواصل معنا</a>
+                </div>
+                
+                <!-- زر الثيم -->
+                <button class="theme-toggle" id="themeToggleDesktop" title="تبديل الوضع">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <!-- زر العودة للوحة التحكم -->
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>العودة للرئيسية</span>
+                </a>
+            </nav>
+            
+            <!-- زر القائمة المتنقلة -->
+            <button class="mobile-nav-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- القائمة المتنقلة -->
+        <div class="mobile-nav" id="mobileNav">
+            <div class="mobile-nav-item">
+                <button class="mobile-nav-link" id="themeToggleMobile">
+                    <i class="fas fa-moon"></i>
+                    <span>تبديل الوضع</span>
+                    <i class="fas fa-adjust" style="margin-right: auto;"></i>
+                </button>
+            </div>
+            
+            <div class="mobile-nav-item">
+                <a href="index.html" class="mobile-nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+            </div>
+            
+            <div class="mobile-nav-item mobile-dropdown">
+                <button class="mobile-dropdown-toggle" id="mobileMoreToggle">
+                    <span><i class="fas fa-ellipsis-h"></i> المزيد</span>
+                    <i class="fas fa-chevron-down" id="mobileMoreIcon"></i>
+                </button>
+                <div class="mobile-dropdown-menu" id="mobileMoreMenu">
+                    <a href="akhbar.html" class="dropdown-item"><i class="fas fa-newspaper"></i> آخر الأخبار</a>
+                    <a href="maqalat.html" class="dropdown-item"><i class="fas fa-file-alt"></i> المقالات</a>
+                    <a href="afkar.html" class="dropdown-item"><i class="fas fa-lightbulb"></i> الأفكار</a>
+                    <a href="tadrebat.html" class="dropdown-item"><i class="fas fa-graduation-cap"></i> التدريبات والدراسة</a>
+                    <a href="ahkam.html" class="dropdown-item"><i class="fas fa-gavel"></i> الشروط والأحكام</a>
+                    <a href="olia.html" class="dropdown-item"><i class="fas fa-user-tie"></i> الهيئة العليا</a>
+                    <a href="ahdaf.html" class="dropdown-item"><i class="fas fa-bullseye"></i> الأهداف والمميزات</a>
+                </div>
+            </div>
+            
+            <div class="mobile-nav-item">
+                <a href="kaian.html" class="mobile-nav-link"><i class="fas fa-info-circle"></i> عن الكيان</a>
+            </div>
+            
+            <div class="mobile-nav-item">
+                <a href="anshita.html" class="mobile-nav-link"><i class="fas fa-calendar-alt"></i> الفعاليات والأنشطة</a>
+            </div>
+            
+            <div class="mobile-nav-item">
+                <a href="tawasl.html" class="mobile-nav-link"><i class="fas fa-envelope"></i> تواصل معنا</a>
+            </div>
+            
+            <div class="mobile-nav-item">
+                <a href="index.html" class="mobile-nav-link" style="background: var(--gradient-primary); color: white;">
+                    <i class="fas fa-arrow-right"></i>
+                    العودة للرئيسية
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== المحتوى الرئيسي ========== -->
+    <main class="main-content">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <div class="page-title">
+                <i class="fas fa-user-tie"></i>
+                <div>
+                    <h1>إدارة الهيئة العليا</h1>
+                    <p>إدارة رؤساء وأعضاء الهيئة العليا للكيان</p>
+                </div>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-crown"></i>
+                <span>نسخة الإدارة</span>
+            </div>
+        </div>
+
+        <!-- ========== قسم الرئيس ========== -->
+        <section class="president-section">
+            <h2 class="section-title">
+                <i class="fas fa-crown"></i>
+                رئيس الكيان
+            </h2>
+            <div class="president-grid" id="presidentsGrid">
+                <!-- سيتم تحميل الرؤساء هنا -->
+            </div>
+        </section>
+
+        <!-- ========== قسم الأعضاء ========== -->
+        <section class="members-section">
+            <h2 class="section-title">
+                <i class="fas fa-users"></i>
+                أعضاء الهيئة العليا
+            </h2>
+            <div class="members-grid" id="membersGrid">
+                <!-- سيتم تحميل الأعضاء هنا -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== نافذة إضافة/تعديل رئيس ========== -->
+    <div class="modal" id="presidentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-crown"></i> <span id="presidentModalTitle">إضافة رئيس جديد</span></h2>
+                <button class="modal-close" onclick="closePresidentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="presidentForm">
+                    <input type="hidden" id="presidentId">
+                    
+                    <!-- صورة الرئيس -->
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> صورة الرئيس</label>
+                        <div class="image-upload-options">
+                            <div class="upload-option active" onclick="switchPresidentUploadMethod('url')" id="presidentUrlOption">
+                                <i class="fas fa-link"></i> رابط
+                            </div>
+                            <div class="upload-option" onclick="switchPresidentUploadMethod('file')" id="presidentFileOption">
+                                <i class="fas fa-upload"></i> رفع ملف
+                            </div>
+                        </div>
+                        
+                        <!-- رابط الصورة -->
+                        <div id="presidentUrlUpload">
+                            <input type="url" class="form-control" id="presidentImageUrl" placeholder="https://example.com/image.jpg" onchange="previewPresidentImage(this.value)">
+                        </div>
+                        
+                        <!-- رفع ملف -->
+                        <div id="presidentFileUpload" style="display: none;">
+                            <input type="file" class="form-control" id="presidentImageFile" accept="image/*" onchange="previewPresidentFile(this)">
+                        </div>
+                        
+                        <!-- معاينة الصورة -->
+                        <div class="image-preview" id="presidentImagePreview">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- اسم الرئيس -->
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> اسم الرئيس</label>
+                        <input type="text" class="form-control" id="presidentName" placeholder="الاسم الكامل للرئيس" required>
+                    </div>
+                    
+                    <!-- السيرة الذاتية -->
+                    <div class="form-group">
+                        <label><i class="fas fa-file-alt"></i> السيرة الذاتية</label>
+                        <textarea class="form-control" id="presidentBio" placeholder="السيرة الذاتية للرئيس..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePresidentModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="savePresident()">
+                    <i class="fas fa-save"></i>
+                    حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== نافذة إضافة/تعديل عضو ========== -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> <span id="memberModalTitle">إضافة عضو جديد</span></h2>
+                <button class="modal-close" onclick="closeMemberModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="memberForm">
+                    <input type="hidden" id="memberId">
+                    
+                    <!-- صورة العضو -->
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> صورة العضو</label>
+                        <div class="image-upload-options">
+                            <div class="upload-option active" onclick="switchMemberUploadMethod('url')" id="memberUrlOption">
+                                <i class="fas fa-link"></i> رابط
+                            </div>
+                            <div class="upload-option" onclick="switchMemberUploadMethod('file')" id="memberFileOption">
+                                <i class="fas fa-upload"></i> رفع ملف
+                            </div>
+                        </div>
+                        
+                        <!-- رابط الصورة -->
+                        <div id="memberUrlUpload">
+                            <input type="url" class="form-control" id="memberImageUrl" placeholder="https://example.com/image.jpg" onchange="previewMemberImage(this.value)">
+                        </div>
+                        
+                        <!-- رفع ملف -->
+                        <div id="memberFileUpload" style="display: none;">
+                            <input type="file" class="form-control" id="memberImageFile" accept="image/*" onchange="previewMemberFile(this)">
+                        </div>
+                        
+                        <!-- معاينة الصورة -->
+                        <div class="image-preview" id="memberImagePreview">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- اسم العضو -->
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> اسم العضو</label>
+                        <input type="text" class="form-control" id="memberName" placeholder="الاسم الكامل للعضو" required>
+                    </div>
+                    
+                    <!-- صفة العضو (كتابة يدوية) -->
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> الصفة</label>
+                        <input type="text" class="form-control" id="memberTitle" placeholder="مثال: نائب الرئيس، أمين الصندوق، ..." required>
+                    </div>
+                    
+                    <!-- السيرة الذاتية -->
+                    <div class="form-group">
+                        <label><i class="fas fa-file-alt"></i> السيرة الذاتية</label>
+                        <textarea class="form-control" id="memberBio" placeholder="السيرة الذاتية للعضو..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeMemberModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveMember()">
+                    <i class="fas fa-save"></i>
+                    حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const loadingScreen = document.getElementById('loadingScreen');
+        const themeToggleDesktop = document.getElementById('themeToggleDesktop');
+        const themeToggleMobile = document.getElementById('themeToggleMobile');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileMoreToggle = document.getElementById('mobileMoreToggle');
+        const mobileMoreIcon = document.getElementById('mobileMoreIcon');
+        const mobileMoreMenu = document.getElementById('mobileMoreMenu');
+        const presidentsGrid = document.getElementById('presidentsGrid');
+        const membersGrid = document.getElementById('membersGrid');
+
+        // Modal elements
+        const presidentModal = document.getElementById('presidentModal');
+        const presidentModalTitle = document.getElementById('presidentModalTitle');
+        const memberModal = document.getElementById('memberModal');
+        const memberModalTitle = document.getElementById('memberModalTitle');
+
+        // President form elements
+        const presidentId = document.getElementById('presidentId');
+        const presidentName = document.getElementById('presidentName');
+        const presidentBio = document.getElementById('presidentBio');
+        const presidentImageUrl = document.getElementById('presidentImageUrl');
+        const presidentImageFile = document.getElementById('presidentImageFile');
+        const presidentImagePreview = document.getElementById('presidentImagePreview');
+        const presidentUrlOption = document.getElementById('presidentUrlOption');
+        const presidentFileOption = document.getElementById('presidentFileOption');
+        const presidentUrlUpload = document.getElementById('presidentUrlUpload');
+        const presidentFileUpload = document.getElementById('presidentFileUpload');
+
+        // Member form elements
+        const memberId = document.getElementById('memberId');
+        const memberName = document.getElementById('memberName');
+        const memberTitle = document.getElementById('memberTitle');
+        const memberBio = document.getElementById('memberBio');
+        const memberImageUrl = document.getElementById('memberImageUrl');
+        const memberImageFile = document.getElementById('memberImageFile');
+        const memberImagePreview = document.getElementById('memberImagePreview');
+        const memberUrlOption = document.getElementById('memberUrlOption');
+        const memberFileOption = document.getElementById('memberFileOption');
+        const memberUrlUpload = document.getElementById('memberUrlUpload');
+        const memberFileUpload = document.getElementById('memberFileUpload');
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-site-theme');
+            const hour = new Date().getHours();
+            
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            } else if (savedTheme === 'light') {
+                enableLightMode();
+            } else {
+                if (hour >= 18 || hour < 6) {
+                    enableDarkMode();
+                } else {
+                    enableLightMode();
+                }
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            document.querySelectorAll('.theme-toggle i, #themeToggleMobile i:first-child').forEach(icon => {
+                if (icon) icon.className = 'fas fa-sun';
+            });
+            localStorage.setItem('kaian-site-theme', 'dark');
+        }
+
+        function enableLightMode() {
+            document.body.classList.remove('dark-mode');
+            document.querySelectorAll('.theme-toggle i, #themeToggleMobile i:first-child').forEach(icon => {
+                if (icon) icon.className = 'fas fa-moon';
+            });
+            localStorage.setItem('kaian-site-theme', 'light');
+        }
+
+        function toggleTheme() {
+            document.body.classList.contains('dark-mode') ? enableLightMode() : enableDarkMode();
+        }
+
+        themeToggleDesktop.addEventListener('click', toggleTheme);
+        themeToggleMobile.addEventListener('click', toggleTheme);
+
+        // ============================================
+        // MOBILE NAVIGATION
+        // ============================================
+        mobileToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mobileNav.classList.toggle('active');
+            const icon = mobileToggle.querySelector('i');
+            icon.className = mobileNav.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+            
+            if (!mobileNav.classList.contains('active')) {
+                mobileMoreMenu.classList.remove('active');
+                mobileMoreIcon.className = 'fas fa-chevron-down';
+            }
+        });
+
+        mobileMoreToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            mobileMoreMenu.classList.toggle('active');
+            mobileMoreIcon.className = mobileMoreMenu.classList.contains('active') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!mobileNav.contains(e.target) && !mobileToggle.contains(e.target)) {
+                mobileNav.classList.remove('active');
+                const icon = mobileToggle.querySelector('i');
+                if (icon) icon.className = 'fas fa-bars';
+                mobileMoreMenu.classList.remove('active');
+                mobileMoreIcon.className = 'fas fa-chevron-down';
+            }
+        });
+
+        // ============================================
+        // IMAGE UPLOAD METHODS - PRESIDENT
+        // ============================================
+        window.switchPresidentUploadMethod = function(method) {
+            if (method === 'url') {
+                presidentUrlOption.classList.add('active');
+                presidentFileOption.classList.remove('active');
+                presidentUrlUpload.style.display = 'block';
+                presidentFileUpload.style.display = 'none';
+                presidentImageFile.value = '';
+            } else {
+                presidentUrlOption.classList.remove('active');
+                presidentFileOption.classList.add('active');
+                presidentUrlUpload.style.display = 'none';
+                presidentFileUpload.style.display = 'block';
+                presidentImageUrl.value = '';
+            }
+        };
+
+        window.previewPresidentImage = function(url) {
+            if (url) {
+                presidentImagePreview.innerHTML = `<img src="${url}" alt="Preview" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<i class=\'fas fa-user-tie\'></i>'">`;
+            } else {
+                presidentImagePreview.innerHTML = '<i class="fas fa-user-tie"></i>';
+            }
+        };
+
+        window.previewPresidentFile = function(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    presidentImagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                presidentImagePreview.innerHTML = '<i class="fas fa-user-tie"></i>';
+            }
+        };
+
+        // ============================================
+        // IMAGE UPLOAD METHODS - MEMBER
+        // ============================================
+        window.switchMemberUploadMethod = function(method) {
+            if (method === 'url') {
+                memberUrlOption.classList.add('active');
+                memberFileOption.classList.remove('active');
+                memberUrlUpload.style.display = 'block';
+                memberFileUpload.style.display = 'none';
+                memberImageFile.value = '';
+            } else {
+                memberUrlOption.classList.remove('active');
+                memberFileOption.classList.add('active');
+                memberUrlUpload.style.display = 'none';
+                memberFileUpload.style.display = 'block';
+                memberImageUrl.value = '';
+            }
+        };
+
+        window.previewMemberImage = function(url) {
+            if (url) {
+                memberImagePreview.innerHTML = `<img src="${url}" alt="Preview" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<i class=\'fas fa-user\'></i>'">`;
+            } else {
+                memberImagePreview.innerHTML = '<i class="fas fa-user"></i>';
+            }
+        };
+
+        window.previewMemberFile = function(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    memberImagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                memberImagePreview.innerHTML = '<i class="fas fa-user"></i>';
+            }
+        };
+
+        // ============================================
+        // MODAL FUNCTIONS - PRESIDENT
+        // ============================================
+        function openPresidentModal(president = null) {
+            resetPresidentForm();
+            
+            if (president) {
+                presidentModalTitle.textContent = 'تعديل رئيس';
+                presidentId.value = president.id;
+                presidentName.value = president.name || '';
+                presidentBio.value = president.bio || '';
+                
+                if (president.imageUrl) {
+                    if (president.imageUrl.startsWith('data:')) {
+                        // كانت صورة مرفوعة
+                        switchPresidentUploadMethod('file');
+                        presidentImagePreview.innerHTML = `<img src="${president.imageUrl}" alt="Preview">`;
+                    } else {
+                        // كانت رابط
+                        switchPresidentUploadMethod('url');
+                        presidentImageUrl.value = president.imageUrl;
+                        presidentImagePreview.innerHTML = `<img src="${president.imageUrl}" alt="Preview">`;
+                    }
+                }
+            } else {
+                presidentModalTitle.textContent = 'إضافة رئيس جديد';
+            }
+            
+            presidentModal.classList.add('active');
+        }
+
+        function closePresidentModal() {
+            presidentModal.classList.remove('active');
+            resetPresidentForm();
+        }
+
+        function resetPresidentForm() {
+            presidentId.value = '';
+            presidentName.value = '';
+            presidentBio.value = '';
+            presidentImageUrl.value = '';
+            presidentImageFile.value = '';
+            presidentImagePreview.innerHTML = '<i class="fas fa-user-tie"></i>';
+            switchPresidentUploadMethod('url');
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS - MEMBER
+        // ============================================
+        function openMemberModal(member = null) {
+            resetMemberForm();
+            
+            if (member) {
+                memberModalTitle.textContent = 'تعديل عضو';
+                memberId.value = member.id;
+                memberName.value = member.name || '';
+                memberTitle.value = member.title || '';
+                memberBio.value = member.bio || '';
+                
+                if (member.imageUrl) {
+                    if (member.imageUrl.startsWith('data:')) {
+                        // كانت صورة مرفوعة
+                        switchMemberUploadMethod('file');
+                        memberImagePreview.innerHTML = `<img src="${member.imageUrl}" alt="Preview">`;
+                    } else {
+                        // كانت رابط
+                        switchMemberUploadMethod('url');
+                        memberImageUrl.value = member.imageUrl;
+                        memberImagePreview.innerHTML = `<img src="${member.imageUrl}" alt="Preview">`;
+                    }
+                }
+            } else {
+                memberModalTitle.textContent = 'إضافة عضو جديد';
+            }
+            
+            memberModal.classList.add('active');
+        }
+
+        function closeMemberModal() {
+            memberModal.classList.remove('active');
+            resetMemberForm();
+        }
+
+        function resetMemberForm() {
+            memberId.value = '';
+            memberName.value = '';
+            memberTitle.value = '';
+            memberBio.value = '';
+            memberImageUrl.value = '';
+            memberImageFile.value = '';
+            memberImagePreview.innerHTML = '<i class="fas fa-user"></i>';
+            switchMemberUploadMethod('url');
+        }
+
+        // ============================================
+        // SAVE FUNCTIONS - PRESIDENT
+        // ============================================
+        async function savePresident() {
+            const name = presidentName.value.trim();
+            const bio = presidentBio.value.trim();
+            
+            if (!name || !bio) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'تنبيه',
+                    text: 'الرجاء ملء جميع الحقول المطلوبة'
+                });
+                return;
+            }
+
+            // تحديد مصدر الصورة
+            let imageUrl = '';
+            if (presidentUrlUpload.style.display !== 'none') {
+                imageUrl = presidentImageUrl.value.trim();
+            } else {
+                if (presidentImageFile.files.length > 0) {
+                    const file = presidentImageFile.files[0];
+                    imageUrl = await readFileAsDataURL(file);
+                } else {
+                    // استخدام الصورة الموجودة في المعاينة إذا كانت موجودة
+                    const previewImg = presidentImagePreview.querySelector('img');
+                    if (previewImg) {
+                        imageUrl = previewImg.src;
+                    }
+                }
+            }
+
+            loadingScreen.style.display = 'flex';
+
+            try {
+                const presidentData = {
+                    name: name,
+                    bio: bio,
+                    imageUrl: imageUrl,
+                    type: 'president',
+                    order: 0,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (presidentId.value) {
+                    // تحديث رئيس موجود
+                    await db.collection('board_members').doc(presidentId.value).update(presidentData);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم التحديث',
+                        text: 'تم تحديث بيانات الرئيس بنجاح',
+                        timer: 1500
+                    });
+                } else {
+                    // إضافة رئيس جديد
+                    presidentData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('board_members').add(presidentData);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم الإضافة',
+                        text: 'تم إضافة الرئيس بنجاح',
+                        timer: 1500
+                    });
+                }
+
+                closePresidentModal();
+                loadData();
+            } catch (error) {
+                console.error('Error saving president:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: 'حدث خطأ في حفظ البيانات'
+                });
+            } finally {
+                loadingScreen.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // SAVE FUNCTIONS - MEMBER
+        // ============================================
+        async function saveMember() {
+            const name = memberName.value.trim();
+            const title = memberTitle.value.trim();
+            const bio = memberBio.value.trim();
+            
+            if (!name || !title || !bio) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'تنبيه',
+                    text: 'الرجاء ملء جميع الحقول المطلوبة'
+                });
+                return;
+            }
+
+            // تحديد مصدر الصورة
+            let imageUrl = '';
+            if (memberUrlUpload.style.display !== 'none') {
+                imageUrl = memberImageUrl.value.trim();
+            } else {
+                if (memberImageFile.files.length > 0) {
+                    const file = memberImageFile.files[0];
+                    imageUrl = await readFileAsDataURL(file);
+                } else {
+                    // استخدام الصورة الموجودة في المعاينة إذا كانت موجودة
+                    const previewImg = memberImagePreview.querySelector('img');
+                    if (previewImg) {
+                        imageUrl = previewImg.src;
+                    }
+                }
+            }
+
+            loadingScreen.style.display = 'flex';
+
+            try {
+                const memberData = {
+                    name: name,
+                    title: title,
+                    bio: bio,
+                    imageUrl: imageUrl,
+                    type: 'member',
+                    order: 0,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (memberId.value) {
+                    // تحديث عضو موجود
+                    await db.collection('board_members').doc(memberId.value).update(memberData);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم التحديث',
+                        text: 'تم تحديث بيانات العضو بنجاح',
+                        timer: 1500
+                    });
+                } else {
+                    // إضافة عضو جديد
+                    memberData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('board_members').add(memberData);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم الإضافة',
+                        text: 'تم إضافة العضو بنجاح',
+                        timer: 1500
+                    });
+                }
+
+                closeMemberModal();
+                loadData();
+            } catch (error) {
+                console.error('Error saving member:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: 'حدث خطأ في حفظ البيانات'
+                });
+            } finally {
+                loadingScreen.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // DELETE FUNCTIONS
+        // ============================================
+        async function deletePresident(id) {
+            const result = await Swal.fire({
+                icon: 'question',
+                title: 'تأكيد الحذف',
+                text: 'هل أنت متأكد من حذف هذا الرئيس؟',
+                showCancelButton: true,
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'إلغاء',
+                confirmButtonColor: '#dc3545',
+                reverseButtons: true
+            });
+
+            if (result.isConfirmed) {
+                loadingScreen.style.display = 'flex';
+                try {
+                    await db.collection('board_members').doc(id).delete();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم الحذف',
+                        text: 'تم حذف الرئيس بنجاح',
+                        timer: 1500
+                    });
+                    loadData();
+                } catch (error) {
+                    console.error('Error deleting president:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'حدث خطأ في حذف الرئيس'
+                    });
+                } finally {
+                    loadingScreen.style.display = 'none';
+                }
+            }
+        }
+
+        async function deleteMember(id) {
+            const result = await Swal.fire({
+                icon: 'question',
+                title: 'تأكيد الحذف',
+                text: 'هل أنت متأكد من حذف هذا العضو؟',
+                showCancelButton: true,
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'إلغاء',
+                confirmButtonColor: '#dc3545',
+                reverseButtons: true
+            });
+
+            if (result.isConfirmed) {
+                loadingScreen.style.display = 'flex';
+                try {
+                    await db.collection('board_members').doc(id).delete();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم الحذف',
+                        text: 'تم حذف العضو بنجاح',
+                        timer: 1500
+                    });
+                    loadData();
+                } catch (error) {
+                    console.error('Error deleting member:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'حدث خطأ في حذف العضو'
+                    });
+                } finally {
+                    loadingScreen.style.display = 'none';
+                }
+            }
+        }
+
+        // ============================================
+        // READ FILE AS DATA URL
+        // ============================================
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================
+        // LOAD DATA FROM FIRESTORE
+        // ============================================
+        async function loadData() {
+            loadingScreen.style.display = 'flex';
+
+            try {
+                const snapshot = await db.collection('board_members')
+                    .orderBy('createdAt', 'asc')
+                    .get();
+
+                const presidents = [];
+                const members = [];
+
+                snapshot.forEach(doc => {
+                    const data = { id: doc.id, ...doc.data() };
+                    if (data.type === 'president') {
+                        presidents.push(data);
+                    } else {
+                        members.push(data);
+                    }
+                });
+
+                renderPresidents(presidents);
+                renderMembers(members);
+            } catch (error) {
+                console.error('Error loading data:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: 'حدث خطأ في تحميل البيانات'
+                });
+            } finally {
+                setTimeout(() => {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => loadingScreen.style.display = 'none', 300);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        function renderPresidents(presidents) {
+            if (presidents.length === 0) {
+                presidentsGrid.innerHTML = `
+                    <div class="add-card" onclick="openPresidentModal()">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة رئيس</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            presidents.forEach(president => {
+                html += `
+                    <div class="president-card">
+                        <div class="president-image">
+                            <img src="${president.imageUrl || 'https://via.placeholder.com/300x250?text=صورة'}" alt="${president.name}">
+                            <div class="president-badge">رئيس الكيان</div>
+                        </div>
+                        <div class="president-info">
+                            <h3 class="president-name">${president.name}</h3>
+                            <p class="president-bio">${president.bio}</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn edit-btn" onclick='openPresidentModal(${JSON.stringify(president).replace(/'/g, "\\'")})'>
+                                <i class="fas fa-edit"></i> تعديل
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deletePresident('${president.id}')">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // إضافة بطاقة إضافة رئيس جديد
+            html += `
+                <div class="add-card" onclick="openPresidentModal()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>إضافة رئيس</span>
+                </div>
+            `;
+
+            presidentsGrid.innerHTML = html;
+        }
+
+        function renderMembers(members) {
+            if (members.length === 0) {
+                membersGrid.innerHTML = `
+                    <div class="add-card" onclick="openMemberModal()" style="grid-column: 1/-1;">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة عضو</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            members.forEach(member => {
+                html += `
+                    <div class="member-card">
+                        <div class="member-image">
+                            <img src="${member.imageUrl || 'https://via.placeholder.com/300x200?text=صورة'}" alt="${member.name}">
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">${member.name}</h3>
+                            <div class="member-title">${member.title}</div>
+                            <p class="member-bio">${member.bio}</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn edit-btn" onclick='openMemberModal(${JSON.stringify(member).replace(/'/g, "\\'")})'>
+                                <i class="fas fa-edit"></i> تعديل
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteMember('${member.id}')">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // التأكد من أن عدد البطاقات يظهر 3 في كل صف
+            // إضافة بطاقات فارغة لإكمال الصف إذا لزم الأمر
+            const remainder = members.length % 3;
+            if (remainder !== 0) {
+                for (let i = 0; i < 3 - remainder; i++) {
+                    html += `
+                        <div class="add-card" onclick="openMemberModal()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>إضافة عضو</span>
+                        </div>
+                    `;
+                }
+            } else {
+                // إضافة بطاقة إضافة في السطر التالي
+                html += `
+                    <div class="add-card" onclick="openMemberModal()" style="grid-column: 1/-1; margin-top: 25px;">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة عضو جديد</span>
+                    </div>
+                `;
+            }
+
+            membersGrid.innerHTML = html;
+        }
+
+        // ============================================
+        // LOAD SITE SETTINGS
+        // ============================================
+        async function loadSiteSettings() {
+            try {
+                const settingsDoc = await db.collection('site_settings').doc('main_settings').get();
+                
+                if (settingsDoc.exists) {
+                    const settings = settingsDoc.data();
+                    
+                    if (settings.siteName) {
+                        document.getElementById('siteName').textContent = settings.siteName;
+                        document.getElementById('loadingTitle').textContent = settings.siteName;
+                        document.title = 'إدارة الهيئة العليا - ' + settings.siteName;
+                    }
+                    
+                    if (settings.logoUrl) {
+                        document.querySelectorAll('.logo-img, #loadingLogo').forEach(el => {
+                            if (el) el.src = settings.logoUrl;
+                        });
+                    }
+                    
+                    document.getElementById('siteMotto').textContent = settings.motto || 'يد تبني... يد تحمي';
+                }
+            } catch (error) {
+                console.error('Error loading site settings:', error);
+            }
+        }
+
+        // ============================================
+        // REAL-TIME UPDATES
+        // ============================================
+        function setupRealtimeUpdates() {
+            db.collection('board_members').onSnapshot(() => {
+                loadData();
+            });
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            await loadSiteSettings();
+            await loadData();
+            setupRealtimeUpdates();
+        });
+
+        // دوال عامة
+        window.openPresidentModal = openPresidentModal;
+        window.closePresidentModal = closePresidentModal;
+        window.savePresident = savePresident;
+        window.deletePresident = deletePresident;
+        window.openMemberModal = openMemberModal;
+        window.closeMemberModal = closeMemberModal;
+        window.saveMember = saveMember;
+        window.deleteMember = deleteMember;
+    </script>
+</body>
+</html>

@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيان شباب الوطن - تسجيل دخول الإدارة</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-hover: #1d4d54;
+            --secondary-light: #3a8d9a;
+            --accent-color: #d4a017;
+            --accent-hover: #b08612;
+            --accent-light: #e6b730;
+            
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 16px;
+            
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+            --gradient-accent: linear-gradient(135deg, #d4a017 0%, #b08612 100%);
+        }
+
+        .dark-mode {
+            --primary-color: #e63946;
+            --primary-hover: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-hover: #2a6e78;
+            --secondary-light: #4db5c4;
+            --accent-color: #e6b730;
+            --accent-hover: #d4a017;
+            --accent-light: #f3d264;
+            
+            --bg-color: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --card-bg: #1e1e1e;
+            --text-primary: #f8f9fa;
+            --text-secondary: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #343a40;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+            
+            --gradient-primary: linear-gradient(135deg, #e63946 0%, #c4161c 100%);
+            --gradient-secondary: linear-gradient(135deg, #3a8d9a 0%, #2a6e78 100%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(196, 22, 28, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(42, 110, 120, 0.05) 0%, transparent 20%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .dark-mode body {
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(230, 57, 70, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(58, 141, 154, 0.1) 0%, transparent 20%);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .theme-btn {
+            background: var(--gradient-primary);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .theme-btn i {
+            transition: transform 0.5s ease;
+        }
+
+        .dark-mode .theme-btn i {
+            transform: rotate(360deg);
+        }
+
+        /* Logo Watermark */
+        .logo-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            opacity: 0.03;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .logo-watermark i {
+            font-size: 300px;
+            color: var(--primary-color);
+        }
+
+        /* Header Strip */
+        .header-strip {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            z-index: 1000;
+        }
+
+        /* Login Container */
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+
+        /* Logo Header */
+        .logo-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 0 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: skewX(-20deg);
+        }
+
+        .logo-text {
+            text-align: right;
+            flex: 1;
+        }
+
+        .logo-main {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-sub {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 5px;
+            position: relative;
+            padding-right: 15px;
+        }
+
+        .logo-sub::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .brand-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 320px;
+            margin: 0 auto;
+            line-height: 1.6;
+            padding: 16px 0;
+            border-top: 2px solid var(--border-color);
+            border-bottom: 2px solid var(--border-color);
+            position: relative;
+        }
+
+        .brand-subtitle::before,
+        .brand-subtitle::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .brand-subtitle::before {
+            right: -10px;
+        }
+
+        .brand-subtitle::after {
+            left: -10px;
+        }
+
+        /* Motto Badge */
+        .motto-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            box-shadow: var(--shadow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .motto-badge i {
+            font-size: 1.1rem;
+        }
+
+        .motto-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .motto-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Login Card */
+        .login-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .login-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .form-label i {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            transition: var(--transition);
+            height: 56px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(196, 22, 28, 0.1);
+            background: var(--card-bg);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        /* Password Container */
+        .password-container {
+            position: relative;
+        }
+
+        .show-password {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: var(--transition);
+            padding: 10px;
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .show-password:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--primary-color);
+        }
+
+        .dark-mode .show-password:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(196, 22, 28, 0.25);
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-20deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { right: -30%; }
+            100% { right: 100%; }
+        }
+
+        .login-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(196, 22, 28, 0.35);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-btn i {
+            font-size: 1.3rem;
+        }
+
+        /* Admin Notice */
+        .admin-notice {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(196, 22, 28, 0.08);
+            border-radius: 12px;
+            border-right: 4px solid var(--primary-color);
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .admin-notice i {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .security-badge i {
+            font-size: 1rem;
+            color: var(--secondary-color);
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Messages */
+        .alert {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+            line-height: 1.5;
+            border-right: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: inherit;
+            opacity: 0.3;
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border-right-color: #dc3545;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            border-right-color: #28a745;
+        }
+
+        .alert-info {
+            background: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+            border-right-color: #17a2b8;
+        }
+
+        .alert i {
+            margin-left: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        .login-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.85rem;
+            font-weight: 500;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition);
+        }
+
+        .footer-link:hover::after {
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                max-width: 100%;
+                padding: 0 15px;
+            }
+            
+            .logo-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .logo-text {
+                text-align: center;
+            }
+            
+            .logo-main {
+                font-size: 2.4rem;
+            }
+            
+            .logo-sub {
+                font-size: 1.1rem;
+                padding-right: 0;
+            }
+            
+            .logo-sub::before {
+                display: none;
+            }
+            
+            .brand-subtitle {
+                font-size: 0.95rem;
+                padding: 12px 0;
+            }
+            
+            .login-card {
+                padding: 30px;
+            }
+            
+            .form-input {
+                font-size: 1rem;
+                height: 52px;
+                padding: 14px 18px;
+            }
+            
+            .login-btn {
+                font-size: 1.1rem;
+                height: 56px;
+                padding: 16px;
+            }
+            
+            .theme-toggle {
+                top: 15px;
+                left: 15px;
+            }
+            
+            .theme-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                padding-top: 60px;
+            }
+            
+            .logo-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.8rem;
+                border-radius: 15px;
+            }
+            
+            .logo-main {
+                font-size: 2rem;
+            }
+            
+            .logo-sub {
+                font-size: 1rem;
+            }
+            
+            .login-card {
+                padding: 25px;
+            }
+            
+            .motto-badge {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .logo-watermark {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .logo-watermark i {
+                font-size: 200px;
+            }
+        }
+
+        /* Form Focus Effects */
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(196, 22, 28, 0.1);
+        }
+
+        /* Card Animation */
+        .login-card {
+            animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Input Icons */
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 1.2rem;
+        }
+
+        .form-input.has-icon {
+            padding-right: 50px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle">
+        <button class="theme-btn" id="themeToggle" aria-label="تبديل الوضع الليلي">
+            <i class="las la-moon"></i>
+        </button>
+    </div>
+
+    <!-- Logo Watermark -->
+    <div class="logo-watermark">
+        <i class="las la-hands-helping"></i>
+    </div>
+
+    <!-- Header Strip -->
+    <div class="header-strip"></div>
+
+    <!-- Main Container -->
+    <div class="login-container">
+        <!-- Logo Header -->
+        <div class="logo-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="las la-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 class="logo-main">كيان</h1>
+                    <p class="logo-sub">شباب الوطن</p>
+                </div>
+            </div>
+            <p class="brand-subtitle">
+                نظام إدارة المحتوى الرسمي - النسخة الإدارية
+            </p>
+            <div class="motto-badge">
+                <i class="las la-fist-raised"></i>
+                <div class="motto-text">
+                    <div class="motto-line">
+                        <i class="las la-hammer"></i>
+                        <span>يد تبني ...</span>
+                    </div>
+                    <div class="motto-line">
+                        <i class="las la-shield-alt"></i>
+                        <span>ويد تحمي</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="alert alert-error" id="errorMessage"></div>
+        <div class="alert alert-success" id="successMessage"></div>
+        <div class="alert alert-info" id="infoMessage"></div>
+
+        <!-- Login Card -->
+        <div class="login-card">
+            <!-- Login Form -->
+            <form id="loginForm">
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="las la-user-circle"></i> اسم المستخدم
+                    </label>
+                    <div class="input-with-icon">
+                        <input type="text" 
+                               id="username" 
+                               class="form-input has-icon" 
+                               placeholder="أدخل اسم المستخدم" 
+                               required
+                               autocomplete="username"
+                               autocapitalize="none"
+                               autocorrect="off">
+                        <i class="las la-user input-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="las la-lock"></i> كلمة المرور
+                    </label>
+                    <div class="password-container">
+                        <input type="password" 
+                               id="password" 
+                               class="form-input" 
+                               placeholder="أدخل كلمة المرور" 
+                               required
+                               autocomplete="current-password">
+                        <button type="button" class="show-password" id="showPassword" tabindex="-1">
+                            <i class="las la-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="las la-sign-in-alt"></i> تسجيل الدخول
+                </button>
+            </form>
+
+            <!-- Admin Notice -->
+            <div class="admin-notice">
+                <i class="las la-shield-alt"></i>
+                <p>مدخل موظفي الإدارة المعتمدين فقط. جميع الأنشطة مسجلة ومراقبة.</p>
+            </div>
+
+            <!-- Security Badge -->
+            <div class="security-badge">
+                <i class="las la-lock"></i>
+                <span>اتصال آمن مشفر (SSL)</span>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            <p>© 2024 كيان شباب الوطن. جميع الحقوق محفوظة.</p>
+            <div class="footer-links">
+                <a href="/privacy" class="footer-link">سياسة الخصوصية</a>
+                <a href="/terms" class="footer-link">شروط الاستخدام</a>
+                <a href="mailto:support@kaian-watan.gov.eg" class="footer-link">الدعم الفني</a>
+                <a href="tel:+20100000000" class="footer-link">الاتصال بالدعم</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION (الحقيقي)
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const showPassword = document.getElementById('showPassword');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const infoMessage = document.getElementById('infoMessage');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+
+        // Initialize theme from localStorage or time
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-theme');
+            const hour = new Date().getHours();
+            
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            } else if (savedTheme === 'light') {
+                enableLightMode();
+            } else {
+                // Auto theme based on time (6am to 6pm = light, otherwise dark)
+                if (hour >= 6 && hour < 18) {
+                    enableLightMode();
+                } else {
+                    enableDarkMode();
+                }
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            themeIcon.className = 'las la-sun';
+            localStorage.setItem('kaian-theme', 'dark');
+        }
+
+        function enableLightMode() {
+            document.body.classList.remove('dark-mode');
+            themeIcon.className = 'las la-moon';
+            localStorage.setItem('kaian-theme', 'light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                enableLightMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+
+        // ============================================
+        // INITIALIZATION FUNCTIONS
+        // ============================================
+
+        // Initialize Admin Account
+        async function initializeAdmin() {
+            try {
+                const adminRef = db.collection('admins').doc('BasharBahaa77');
+                const doc = await adminRef.get();
+                
+                if (!doc.exists) {
+                    await adminRef.set({
+                        username: 'BasharBahaa77',
+                        password: 'BasharBahaa77',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        role: 'super_admin',
+                        status: 'active',
+                        lastLogin: null,
+                        email: 'admin@kaian-watan.gov.eg',
+                        permissions: ['all'],
+                        displayName: 'المسؤول الرئيسي',
+                        department: 'الإدارة العامة',
+                        employeeId: 'ADM-001'
+                    });
+                    console.log('✅ تم إنشاء حساب المسؤول الافتراضي بنجاح');
+                    showMessage('info', 'تم تهيئة النظام بنجاح. يمكنك الآن تسجيل الدخول.');
+                } else {
+                    const existingData = doc.data();
+                    if (!existingData.status) {
+                        await adminRef.update({
+                            status: 'active'
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('❌ خطأ في تهيئة الحساب:', error);
+                showMessage('error', 'خطأ في الاتصال بالخادم. الرجاء التحقق من اتصال الإنترنت.');
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Show/Hide Password
+        showPassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            showPassword.innerHTML = type === 'password' ? 
+                '<i class="las la-eye"></i>' : 
+                '<i class="las la-eye-slash"></i>';
+            showPassword.setAttribute('aria-label', type === 'password' ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور');
+        });
+
+        // ============================================
+        // MESSAGE FUNCTIONS
+        // ============================================
+
+        function showMessage(type, text) {
+            // Hide all messages first
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            infoMessage.style.display = 'none';
+            
+            if (type === 'error') {
+                errorMessage.innerHTML = `<i class="las la-exclamation-circle"></i> ${text}`;
+                errorMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 5000);
+            } else if (type === 'success') {
+                successMessage.innerHTML = `<i class="las la-check-circle"></i> ${text}`;
+                successMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            } else if (type === 'info') {
+                infoMessage.innerHTML = `<i class="las la-info-circle"></i> ${text}`;
+                infoMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    infoMessage.style.display = 'none';
+                }, 4000);
+            }
+        }
+
+        // ============================================
+        // LOGIN FUNCTIONS
+        // ============================================
+
+        // Login Function
+        async function login(username, password) {
+            try {
+                // UI Updates
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="las la-spinner la-spin"></i> جاري التحقق...';
+                loading.style.display = 'block';
+                
+                // Clean inputs
+                username = username.trim();
+                password = password.trim();
+                
+                // Validate inputs
+                if (!username || !password) {
+                    throw new Error('يرجى إدخال اسم المستخدم وكلمة المرور');
+                }
+                
+                if (username.length < 3) {
+                    throw new Error('اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
+                }
+                
+                // Check admin credentials
+                const adminRef = db.collection('admins').doc(username);
+                const doc = await adminRef.get();
+                
+                if (!doc.exists) {
+                    throw new Error('بيانات الدخول غير صحيحة');
+                }
+                
+                const adminData = doc.data();
+                
+                if (adminData.password !== password) {
+                    throw new Error('بيانات الدخول غير صحيحة');
+                }
+                
+                const status = adminData.status || adminData.isActive;
+                
+                if (status !== 'active' && status !== true) {
+                    throw new Error('حسابك غير نشط. الرجاء التواصل مع الدعم الفني');
+                }
+                
+                // Update last login
+                await adminRef.update({
+                    lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastLoginIP: await getClientIP(),
+                    loginCount: (adminData.loginCount || 0) + 1
+                });
+                
+                // Create session
+                const sessionData = {
+                    username: username,
+                    role: adminData.role || 'admin',
+                    displayName: adminData.displayName || username,
+                    department: adminData.department || 'الإدارة العامة',
+                    loginTime: new Date().getTime(),
+                    token: generateToken(),
+                    employeeId: adminData.employeeId || 'N/A'
+                };
+                
+                localStorage.setItem('kaian-admin-session', JSON.stringify(sessionData));
+                
+                // Log login activity
+                await db.collection('login_logs').add({
+                    username: username,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    ip: await getClientIP(),
+                    userAgent: navigator.userAgent,
+                    success: true
+                });
+                
+                showMessage('success', 'تم تسجيل الدخول بنجاح! جاري التوجيه إلى لوحة التحكم...');
+                
+                // Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                // Log failed attempt
+                try {
+                    await db.collection('login_logs').add({
+                        username: username.trim(),
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        ip: await getClientIP(),
+                        userAgent: navigator.userAgent,
+                        success: false,
+                        error: error.message
+                    });
+                } catch (logError) {
+                    console.error('Failed to log login attempt:', logError);
+                }
+                
+                showMessage('error', `${error.message}`);
+                
+                // Shake animation on error
+                loginForm.style.animation = 'none';
+                setTimeout(() => {
+                    loginForm.style.animation = 'shake 0.5s ease';
+                }, 10);
+                
+                setTimeout(() => {
+                    loginForm.style.animation = '';
+                }, 500);
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="las la-sign-in-alt"></i> تسجيل الدخول';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Generate secure token
+        function generateToken() {
+            const array = new Uint8Array(32);
+            window.crypto.getRandomValues(array);
+            return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Get client IP
+        async function getClientIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch {
+                return 'unknown';
+            }
+        }
+
+        // ============================================
+        // FORM SUBMISSION
+        // ============================================
+
+        // Form Submission
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            
+            await login(username, password);
+        });
+
+        // ============================================
+        // SESSION MANAGEMENT
+        // ============================================
+
+        // Check if already logged in
+        function checkSession() {
+            const session = localStorage.getItem('kaian-admin-session');
+            if (session) {
+                try {
+                    const sessionData = JSON.parse(session);
+                    const currentTime = new Date().getTime();
+                    const sessionAge = currentTime - sessionData.loginTime;
+                    
+                    // Session valid for 12 hours
+                    if (sessionAge < 12 * 60 * 60 * 1000) {
+                        window.location.href = 'index.html';
+                    } else {
+                        localStorage.removeItem('kaian-admin-session');
+                        showMessage('info', 'انتهت جلستك السابقة لأسباب أمنية. يرجى تسجيل الدخول مرة أخرى.');
+                    }
+                } catch {
+                    localStorage.removeItem('kaian-admin-session');
+                }
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            initializeTheme();
+            
+            // Initialize admin account
+            initializeAdmin();
+            
+            // Check for existing session
+            checkSession();
+            
+            // Auto focus on username field
+            setTimeout(() => {
+                usernameInput.focus();
+            }, 300);
+            
+            // Enter key support
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !loginBtn.disabled) {
+                    loginForm.requestSubmit();
+                }
+            });
+            
+            // Clear inputs on page load
+            usernameInput.value = '';
+            passwordInput.value = '';
+            
+            // Add shake animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // ============================================
+        // INPUT VALIDATION & UX ENHANCEMENTS
+        // ============================================
+
+        // Auto trim spaces on blur
+        usernameInput.addEventListener('blur', function() {
+            this.value = this.value.trim();
+        });
+
+        passwordInput.addEventListener('blur', function() {
+            this.value = this.value.trim();
+        });
+
+        // Prevent leading spaces
+        usernameInput.addEventListener('input', function() {
+            if (this.value.startsWith(' ')) {
+                this.value = this.value.trimStart();
+            }
+        });
+
+        passwordInput.addEventListener('input', function() {
+            if (this.value.startsWith(' ')) {
+                this.value = this.value.trimStart();
+            }
+        });
+
+        // Show password on mouse down (for better UX)
+        showPassword.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            passwordInput.type = 'text';
+            this.innerHTML = '<i class="las la-eye-slash"></i>';
+            this.setAttribute('aria-label', 'إخفاء كلمة المرور');
+        });
+
+        showPassword.addEventListener('mouseup', function(e) {
+            e.preventDefault();
+            passwordInput.type = 'password';
+            this.innerHTML = '<i class="las la-eye"></i>';
+            this.setAttribute('aria-label', 'إظهار كلمة المرور');
+        });
+
+        showPassword.addEventListener('mouseleave', function() {
+            passwordInput.type = 'password';
+            this.innerHTML = '<i class="las la-eye"></i>';
+            this.setAttribute('aria-label', 'إظهار كلمة المرور');
+        });
+
+        // Touch events for mobile
+        showPassword.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            passwordInput.type = 'text';
+            this.innerHTML = '<i class="las la-eye-slash"></i>';
+            this.setAttribute('aria-label', 'إخفاء كلمة المرور');
+        });
+
+        showPassword.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            passwordInput.type = 'password';
+            this.innerHTML = '<i class="las la-eye"></i>';
+            this.setAttribute('aria-label', 'إظهار كلمة المرور');
+        });
+
+        // Add input validation styling
+        usernameInput.addEventListener('input', function() {
+            if (this.value.length >= 3) {
+                this.style.borderColor = 'var(--secondary-color)';
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+
+        passwordInput.addEventListener('input', function() {
+            if (this.value.length >= 6) {
+                this.style.borderColor = 'var(--secondary-color)';
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيان شباب الوطن - لوحة التحكم المتقدمة</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --secondary-color: #2a6e78;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #dee2e6;
+            --shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-bg);
+            padding: 20px 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .logo-text h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .logo-text p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 10px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.secondary {
+            background: var(--secondary-color);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            grid-column: 1 / -1;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            grid-column: 1 / -1;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.3rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            margin: 30px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-label small {
+            font-weight: normal;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Dynamic Items Management */
+        .items-container {
+            margin-bottom: 30px;
+        }
+
+        .item-card {
+            background: var(--bg-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .item-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-number {
+            background: var(--primary-color);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .item-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-action-btn:hover {
+            background: var(--border-color);
+        }
+
+        .item-action-btn.delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1d4d54;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-color);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .preview-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preview-section:last-child {
+            border-bottom: none;
+        }
+
+        .preview-title {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .preview-stat {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .preview-stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .preview-stat-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Social Media Preview */
+        .social-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .social-icon-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .nav-buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .settings-panel, .preview-panel {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Drag and Drop */
+        .draggable-item {
+            cursor: move;
+        }
+
+        .draggable-item.dragging {
+            opacity: 0.5;
+            background: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-container">
+            <img id="headerLogo" src="" alt="Logo" class="logo-preview" onerror="this.src='https://via.placeholder.com/50'">
+            <div class="logo-text">
+                <h1 id="headerSiteName">كيان شباب الوطن</h1>
+                <p>لوحة التحكم المتقدمة</p>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" id="saveAllBtn">
+                <i class="las la-save"></i>
+                حفظ جميع التغييرات
+            </button>
+            <a href="index.html" target="_blank" class="nav-btn secondary">
+                <i class="las la-eye"></i>
+                معاينة الموقع
+            </a>
+            <a href="index.html" target="_blank" class="nav-btn secondary">
+                <i class="las la-arrow-right"></i>
+                العوده
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tabs Navigation -->
+        <div class="tabs" id="tabsNav">
+            <button class="tab-btn active" data-tab="basic">
+                <i class="las la-cog"></i>
+                الإعدادات الأساسية
+            </button>
+            <button class="tab-btn" data-tab="statistics">
+                <i class="las la-chart-bar"></i>
+                الإحصاءات
+            </button>
+            <button class="tab-btn" data-tab="vision">
+                <i class="las la-eye"></i>
+                الرؤية والرسالة
+            </button>
+            <button class="tab-btn" data-tab="features">
+                <i class="las la-star"></i>
+                المميزات
+            </button>
+            <button class="tab-btn" data-tab="activities">
+                <i class="las la-calendar-alt"></i>
+                الأنشطة
+            </button>
+            <button class="tab-btn" data-tab="contact">
+                <i class="las la-phone"></i>
+                بيانات التواصل
+            </button>
+            <button class="tab-btn" data-tab="content">
+                <i class="las la-file-alt"></i>
+                النصوص الوصفية
+            </button>
+        </div>
+
+        <!-- Basic Settings Tab -->
+        <div class="tab-content active" id="basicTab">
+            <!-- Status Messages -->
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="grid-2">
+                <!-- الإعدادات الأساسية -->
+                <div class="settings-panel">
+                    <h2 class="section-title">
+                        <i class="las la-cog"></i>
+                        الإعدادات الأساسية
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">اسم الموقع</label>
+                        <input type="text" class="form-input" id="siteName" placeholder="أدخل اسم الموقع">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">رابط صورة الشعار (Logo)</label>
+                        <input type="url" class="form-input" id="logoUrl" placeholder="https://example.com/logo.png">
+                        <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 5px;">
+                            أدخل رابط صورة الشعار (PNG, JPG, SVG)
+                        </small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">شعار الكيان</label>
+                        <input type="text" class="form-input" id="siteMotto" placeholder="يد تبني...ويد تحمي">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">حقوق النشر (Copyright)</label>
+                        <input type="text" class="form-input" id="copyright" placeholder="© 2024 جميع الحقوق محفوظة">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">وصف الموقع</label>
+                        <textarea class="form-input form-textarea" id="description" placeholder="أدخل وصفاً مختصراً عن الموقع"></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="saveSettings()" style="width: 100%;">
+                        <i class="las la-save"></i>
+                        حفظ الإعدادات الأساسية
+                    </button>
+                </div>
+
+                <!-- وسائل التواصل الاجتماعي -->
+                <div class="settings-panel">
+                    <h2 class="section-title">
+                        <i class="las la-share-alt"></i>
+                        وسائل التواصل الاجتماعي
+                    </h2>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-whatsapp" style="color: #25D366;"></i>
+                                واتساب
+                            </label>
+                            <input type="url" class="form-input" id="whatsapp" placeholder="https://wa.me/xxxxxxxx">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-instagram" style="color: #E4405F;"></i>
+                                إنستجرام
+                            </label>
+                            <input type="url" class="form-input" id="instagram" placeholder="https://instagram.com/username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-facebook-f" style="color: #1877F2;"></i>
+                                فيسبوك
+                            </label>
+                            <input type="url" class="form-input" id="facebook" placeholder="https://facebook.com/username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-twitter" style="color: #1DA1F2;"></i>
+                                تويتر
+                            </label>
+                            <input type="url" class="form-input" id="twitter" placeholder="https://twitter.com/username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-youtube" style="color: #FF0000;"></i>
+                                يوتيوب
+                            </label>
+                            <input type="url" class="form-input" id="youtube" placeholder="https://youtube.com/channel/xxxx">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="lab la-telegram" style="color: #0088cc;"></i>
+                                تليجرام
+                            </label>
+                            <input type="url" class="form-input" id="telegram" placeholder="https://t.me/username">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="saveSettings()" style="width: 100%; margin-top: 20px;">
+                        <i class="las la-save"></i>
+                        حفظ روابط التواصل
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div class="tab-content" id="statisticsTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-chart-bar"></i>
+                    الإحصاءات
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف قسم الإحصاءات</label>
+                    <input type="text" class="form-input" id="statsDescription" placeholder="إنجازاتنا تتحدث عن جودة برامجنا وتأثيرها في المجتمع">
+                </div>
+                
+                <h3 class="section-subtitle">
+                    <i class="las la-list-ol"></i>
+                    إدارة الإحصاءات (عدد غير محدود)
+                </h3>
+                
+                <div class="items-container" id="statsContainer">
+                    <!-- Statistics will be loaded here -->
+                </div>
+                
+                <button class="btn btn-success" onclick="addStatItem()">
+                    <i class="las la-plus"></i>
+                    إضافة إحصائية جديدة
+                </button>
+                
+                <button class="btn btn-primary" onclick="saveStatistics()" style="margin-top: 20px; width: 100%;">
+                    <i class="las la-save"></i>
+                    حفظ الإحصاءات
+                </button>
+            </div>
+        </div>
+
+        <!-- Vision Tab -->
+        <div class="tab-content" id="visionTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-eye"></i>
+                    الرؤية والرسالة والأهداف
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف قسم الرؤية والرسالة</label>
+                    <input type="text" class="form-input" id="visionDescription" placeholder="أسسنا وغاياتنا التي نعمل من أجلها">
+                </div>
+                
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-eye"></i>
+                            الرؤية
+                        </label>
+                        <textarea class="form-input form-textarea" id="vision" placeholder="أدخل رؤية الكيان..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-bullhorn"></i>
+                            الرسالة
+                        </label>
+                        <textarea class="form-input form-textarea" id="mission" placeholder="أدخل رسالة الكيان..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-bullseye"></i>
+                            الأهداف
+                        </label>
+                        <textarea class="form-input form-textarea" id="goals" placeholder="أدخل أهداف الكيان (كل هدف في سطر جديد)..."></textarea>
+                        <small>أدخل كل هدف في سطر جديد</small>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="saveVisionMissionGoals()" style="width: 100%; margin-top: 20px;">
+                    <i class="las la-save"></i>
+                    حفظ الرؤية والرسالة والأهداف
+                </button>
+            </div>
+        </div>
+
+        <!-- Features Tab -->
+        <div class="tab-content" id="featuresTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-star"></i>
+                    المميزات
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">عنوان قسم المميزات</label>
+                    <input type="text" class="form-input" id="featuresTitle" placeholder="لماذا كيان شباب الوطن؟">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف قسم المميزات</label>
+                    <textarea class="form-input" id="featuresDescription" placeholder="نقدم مجموعة متنوعة من المميزات والبرامج التي صممت خصيصًا لتمكين الشباب وتطوير مهاراتهم"></textarea>
+                </div>
+                
+                <h3 class="section-subtitle">
+                    <i class="las la-list"></i>
+                    إدارة المميزات
+                </h3>
+                
+                <div class="items-container" id="featuresContainer">
+                    <!-- Features will be loaded here -->
+                </div>
+                
+                <button class="btn btn-success" onclick="addFeatureItem()">
+                    <i class="las la-plus"></i>
+                    إضافة ميزة جديدة
+                </button>
+                
+                <button class="btn btn-primary" onclick="saveFeatures()" style="margin-top: 20px; width: 100%;">
+                    <i class="las la-save"></i>
+                    حفظ المميزات
+                </button>
+            </div>
+        </div>
+
+        <!-- Activities Tab -->
+        <div class="tab-content" id="activitiesTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-calendar-alt"></i>
+                    الأنشطة والفعاليات
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">عنوان قسم الأنشطة</label>
+                    <input type="text" class="form-input" id="activitiesTitle" placeholder="أبرز الفعاليات والأنشطة">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف قسم الأنشطة</label>
+                    <textarea class="form-input" id="activitiesDescription" placeholder="ننظم مجموعة متنوعة من الفعاليات التي تلبي اهتمامات الشباب وتطور مهاراتهم"></textarea>
+                </div>
+                
+                <h3 class="section-subtitle">
+                    <i class="las la-tasks"></i>
+                    إدارة الأنشطة
+                </h3>
+                
+                <div class="items-container" id="activitiesContainer">
+                    <!-- Activities will be loaded here -->
+                </div>
+                
+                <button class="btn btn-success" onclick="addActivityItem()">
+                    <i class="las la-plus"></i>
+                    إضافة نشاط جديد
+                </button>
+                
+                <button class="btn btn-primary" onclick="saveActivities()" style="margin-top: 20px; width: 100%;">
+                    <i class="las la-save"></i>
+                    حفظ الأنشطة
+                </button>
+            </div>
+        </div>
+
+        <!-- Contact Tab -->
+        <div class="tab-content" id="contactTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-phone"></i>
+                    بيانات التواصل
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">وصف قسم التواصل</label>
+                    <input type="text" class="form-input" id="contactDescription" placeholder="نحن هنا للإجابة على جميع استفساراتكم واقتراحاتكم">
+                </div>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-map-marker"></i>
+                            العنوان
+                        </label>
+                        <input type="text" class="form-input" id="contactLocation" placeholder="مصر">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-phone"></i>
+                            الهاتف
+                        </label>
+                        <input type="text" class="form-input" id="contactPhone" placeholder="+20XXXXXXXXXX">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-envelope"></i>
+                            البريد الإلكتروني
+                        </label>
+                        <input type="email" class="form-input" id="contactEmail" placeholder="info@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-clock"></i>
+                            مواعيد العمل
+                        </label>
+                        <input type="text" class="form-input" id="contactHours" placeholder="الأحد - الخميس: 9 ص - 5 م">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="saveContactInfo()" style="width: 100%; margin-top: 20px;">
+                    <i class="las la-save"></i>
+                    حفظ بيانات التواصل
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Tab -->
+        <div class="tab-content" id="contentTab">
+            <div class="settings-panel">
+                <h2 class="section-title">
+                    <i class="las la-file-alt"></i>
+                    النصوص الوصفية
+                </h2>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-home"></i>
+                            نص البطاقة الرئيسية
+                        </label>
+                        <textarea class="form-input form-textarea" id="heroDescription" placeholder="وصف البطاقة الرئيسية في الصفحة الرئيسية"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="las la-tag"></i>
+                            نص بطاقة المبادرة
+                        </label>
+                        <input type="text" class="form-input" id="heroBadge" placeholder="مبادرة وطنية">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="saveContentTexts()" style="width: 100%; margin-top: 20px;">
+                    <i class="las la-save"></i>
+                    حفظ النصوص الوصفية
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Panel (Always Visible) -->
+        <div class="preview-panel">
+            <div class="preview-section">
+                <h3 class="preview-title">
+                    <i class="las la-eye"></i>
+                    معاينة الموقع
+                </h3>
+                <p class="preview-content" style="color: var(--text-secondary); font-size: 0.9rem;">
+                    التغييرات تظهر هنا تلقائياً عند التعديل. تأكد من حفظ التغييرات لتطبيقها على الموقع الفعلي.
+                </p>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="preview-title">
+                    <i class="las la-chart-bar"></i>
+                    الإحصاءات
+                </h3>
+                <div class="preview-stats" id="previewStats">
+                    <!-- Preview of statistics -->
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="preview-title">
+                    <i class="las la-star"></i>
+                    المميزات
+                </h3>
+                <div id="previewFeatures">
+                    <!-- Preview of features -->
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="preview-title">
+                    <i class="las la-share-alt"></i>
+                    وسائل التواصل
+                </h3>
+                <div class="social-preview" id="previewSocial">
+                    <!-- Preview of social media -->
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="preview-title">
+                    <i class="las la-info-circle"></i>
+                    بيانات التواصل
+                </h3>
+                <div id="previewContact">
+                    <!-- Preview of contact info -->
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <button class="btn btn-outline" onclick="updateAllPreviews()" style="width: 100%;">
+                    <i class="las la-sync"></i>
+                    تحديث كل المعاينات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        let db;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.error('Firebase initialization error:', error);
+        }
+
+        // ============================================
+        // GLOBAL VARIABLES - تعريف المتغيرات العامة
+        // ============================================
+        // Statistics
+        let statistics = [];
+        let features = [];
+        let activities = [];
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const statusMessage = document.getElementById('statusMessage');
+        const saveAllBtn = document.getElementById('saveAllBtn');
+
+        // Tab Elements
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Input Elements
+        const siteNameInput = document.getElementById('siteName');
+        const logoUrlInput = document.getElementById('logoUrl');
+        const siteMottoInput = document.getElementById('siteMotto');
+        const copyrightInput = document.getElementById('copyright');
+        const descriptionInput = document.getElementById('description');
+        
+        // Social Media Inputs
+        const whatsappInput = document.getElementById('whatsapp');
+        const instagramInput = document.getElementById('instagram');
+        const facebookInput = document.getElementById('facebook');
+        const twitterInput = document.getElementById('twitter');
+        const youtubeInput = document.getElementById('youtube');
+        const telegramInput = document.getElementById('telegram');
+        
+        // Statistics
+        const statsDescriptionInput = document.getElementById('statsDescription');
+        const statsContainer = document.getElementById('statsContainer');
+        
+        // Vision, Mission, Goals
+        const visionDescriptionInput = document.getElementById('visionDescription');
+        const visionInput = document.getElementById('vision');
+        const missionInput = document.getElementById('mission');
+        const goalsInput = document.getElementById('goals');
+        
+        // Features
+        const featuresTitleInput = document.getElementById('featuresTitle');
+        const featuresDescriptionInput = document.getElementById('featuresDescription');
+        const featuresContainer = document.getElementById('featuresContainer');
+        
+        // Activities
+        const activitiesTitleInput = document.getElementById('activitiesTitle');
+        const activitiesDescriptionInput = document.getElementById('activitiesDescription');
+        const activitiesContainer = document.getElementById('activitiesContainer');
+        
+        // Contact Info
+        const contactDescriptionInput = document.getElementById('contactDescription');
+        const contactLocationInput = document.getElementById('contactLocation');
+        const contactPhoneInput = document.getElementById('contactPhone');
+        const contactEmailInput = document.getElementById('contactEmail');
+        const contactHoursInput = document.getElementById('contactHours');
+        
+        // Content Texts
+        const heroDescriptionInput = document.getElementById('heroDescription');
+        const heroBadgeInput = document.getElementById('heroBadge');
+        
+        // Preview Elements
+        const headerLogo = document.getElementById('headerLogo');
+        const headerSiteName = document.getElementById('headerSiteName');
+        const previewStats = document.getElementById('previewStats');
+        const previewFeatures = document.getElementById('previewFeatures');
+        const previewSocial = document.getElementById('previewSocial');
+        const previewContact = document.getElementById('previewContact');
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showLoading() {
+            if (loadingOverlay) loadingOverlay.style.display = 'flex';
+        }
+
+        function hideLoading() {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+        }
+
+        function showStatus(type, message) {
+            if (!statusMessage) return;
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // ============================================
+        // STATISTICS MANAGEMENT - الآن بعدد غير محدود
+        // ============================================
+        
+        // دالة إضافة إحصائية جديدة - بدون حد أقصى
+        window.addStatItem = function() {
+            console.log('addStatItem clicked');
+            
+            // إذا كانت المصفوفة غير معرفة، نعرفها
+            if (!window.statistics && !statistics) {
+                statistics = [];
+            }
+            
+            // إضافة إحصائية جديدة - بدون أي حد أقصى
+            statistics.push({
+                id: generateId(),
+                number: "0",
+                text: "إحصائية جديدة",
+                icon: "users"
+            });
+            
+            console.log('Statistics after add:', statistics);
+            console.log('Total statistics count:', statistics.length);
+            
+            // إعادة تحميل العناصر
+            loadStatisticsItems();
+            showStatus('success', 'تم إضافة إحصائية جديدة');
+        };
+
+        function loadStatisticsItems() {
+            if (!statsContainer) return;
+            
+            statsContainer.innerHTML = '';
+            
+            if (!statistics || statistics.length === 0) {
+                statsContainer.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">لا توجد إحصاءات. أضف إحصائية جديدة.</p>';
+                return;
+            }
+            
+            statistics.forEach((stat, index) => {
+                const statCard = document.createElement('div');
+                statCard.className = 'item-card draggable-item';
+                statCard.setAttribute('data-index', index);
+                statCard.setAttribute('draggable', 'true');
+                
+                const numberValue = stat && stat.number ? stat.number : "0";
+                const textValue = stat && stat.text ? stat.text : "إحصائية جديدة";
+                const iconValue = stat && stat.icon ? stat.icon : "users";
+                
+                statCard.innerHTML = `
+                    <div class="item-header">
+                        <div class="item-number">${index + 1}</div>
+                        <div class="item-actions">
+                            <button class="item-action-btn" onclick="moveStatUp(${index})" ${index === 0 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-up"></i>
+                            </button>
+                            <button class="item-action-btn" onclick="moveStatDown(${index})" ${index === statistics.length - 1 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-down"></i>
+                            </button>
+                            <button class="item-action-btn delete" onclick="removeStatItem(${index})">
+                                <i class="las la-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">العدد</label>
+                            <input type="text" class="form-input stat-number" value="${numberValue}" placeholder="5,000+" onchange="updateStat(${index}, 'number', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">النص</label>
+                            <input type="text" class="form-input stat-text" value="${textValue}" placeholder="شاب وشابة منضمين" onchange="updateStat(${index}, 'text', this.value)">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الأيقونة</label>
+                        <select class="form-input stat-icon" onchange="updateStat(${index}, 'icon', this.value)">
+                            <option value="users" ${iconValue === 'users' ? 'selected' : ''}>👥 مستخدمين</option>
+                            <option value="calendar-check" ${iconValue === 'calendar-check' ? 'selected' : ''}>📅 فعاليات</option>
+                            <option value="map-marker-alt" ${iconValue === 'map-marker-alt' ? 'selected' : ''}>📍 فروع</option>
+                            <option value="award" ${iconValue === 'award' ? 'selected' : ''}>🏆 جوائز</option>
+                            <option value="user-graduate" ${iconValue === 'user-graduate' ? 'selected' : ''}>🎓 خريجين</option>
+                            <option value="hands-helping" ${iconValue === 'hands-helping' ? 'selected' : ''}>🤝 مبادرات</option>
+                        </select>
+                    </div>
+                `;
+                statsContainer.appendChild(statCard);
+            });
+            
+            updateStatisticsPreview();
+        }
+
+        window.updateStat = function(index, field, value) {
+            if (statistics && statistics[index]) {
+                statistics[index][field] = value;
+                updateStatisticsPreview();
+            }
+        };
+
+        window.removeStatItem = function(index) {
+            if (confirm('هل أنت متأكد من حذف هذه الإحصائية؟')) {
+                statistics.splice(index, 1);
+                loadStatisticsItems();
+                showStatus('success', 'تم حذف الإحصائية');
+            }
+        };
+
+        window.moveStatUp = function(index) {
+            if (index > 0) {
+                [statistics[index], statistics[index - 1]] = [statistics[index - 1], statistics[index]];
+                loadStatisticsItems();
+            }
+        };
+
+        window.moveStatDown = function(index) {
+            if (index < statistics.length - 1) {
+                [statistics[index], statistics[index + 1]] = [statistics[index + 1], statistics[index]];
+                loadStatisticsItems();
+            }
+        };
+
+        // ============================================
+        // FEATURES MANAGEMENT
+        // ============================================
+        window.addFeatureItem = function() {
+            features.push({
+                id: generateId(),
+                title: "ميزة جديدة",
+                description: "وصف الميزة الجديدة",
+                icon: "graduation-cap"
+            });
+            loadFeaturesItems();
+            showStatus('success', 'تم إضافة ميزة جديدة');
+        };
+
+        function loadFeaturesItems() {
+            if (!featuresContainer) return;
+            
+            featuresContainer.innerHTML = '';
+            
+            if (!features || features.length === 0) {
+                featuresContainer.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">لا توجد مميزات. أضف ميزة جديدة.</p>';
+                return;
+            }
+            
+            features.forEach((feature, index) => {
+                const featureCard = document.createElement('div');
+                featureCard.className = 'item-card draggable-item';
+                featureCard.setAttribute('data-index', index);
+                featureCard.setAttribute('draggable', 'true');
+                
+                const titleValue = feature && feature.title ? feature.title : "ميزة جديدة";
+                const descValue = feature && feature.description ? feature.description : "وصف الميزة";
+                const iconValue = feature && feature.icon ? feature.icon : "graduation-cap";
+                
+                featureCard.innerHTML = `
+                    <div class="item-header">
+                        <div class="item-number">${index + 1}</div>
+                        <div class="item-actions">
+                            <button class="item-action-btn" onclick="moveFeatureUp(${index})" ${index === 0 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-up"></i>
+                            </button>
+                            <button class="item-action-btn" onclick="moveFeatureDown(${index})" ${index === features.length - 1 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-down"></i>
+                            </button>
+                            <button class="item-action-btn delete" onclick="removeFeatureItem(${index})">
+                                <i class="las la-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">العنوان</label>
+                        <input type="text" class="form-input feature-title" value="${titleValue}" placeholder="برامج تدريبية متخصصة" onchange="updateFeature(${index}, 'title', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-input feature-description" onchange="updateFeature(${index}, 'description', this.value)" placeholder="وصف الميزة...">${descValue}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الأيقونة</label>
+                        <select class="form-input feature-icon" onchange="updateFeature(${index}, 'icon', this.value)">
+                            <option value="graduation-cap" ${iconValue === 'graduation-cap' ? 'selected' : ''}>🎓 تدريب</option>
+                            <option value="hands-helping" ${iconValue === 'hands-helping' ? 'selected' : ''}>🤝 مبادرات</option>
+                            <option value="bullhorn" ${iconValue === 'bullhorn' ? 'selected' : ''}>📢 توعية</option>
+                            <option value="network-wired" ${iconValue === 'network-wired' ? 'selected' : ''}>🌐 شبكة</option>
+                            <option value="lightbulb" ${iconValue === 'lightbulb' ? 'selected' : ''}>💡 أفكار</option>
+                            <option value="award" ${iconValue === 'award' ? 'selected' : ''}>🏆 جوائز</option>
+                        </select>
+                    </div>
+                `;
+                featuresContainer.appendChild(featureCard);
+            });
+            
+            updateFeaturesPreview();
+        }
+
+        window.updateFeature = function(index, field, value) {
+            if (features && features[index]) {
+                features[index][field] = value;
+                updateFeaturesPreview();
+            }
+        };
+
+        window.removeFeatureItem = function(index) {
+            if (confirm('هل أنت متأكد من حذف هذه الميزة؟')) {
+                features.splice(index, 1);
+                loadFeaturesItems();
+                showStatus('success', 'تم حذف الميزة');
+            }
+        };
+
+        window.moveFeatureUp = function(index) {
+            if (index > 0) {
+                [features[index], features[index - 1]] = [features[index - 1], features[index]];
+                loadFeaturesItems();
+            }
+        };
+
+        window.moveFeatureDown = function(index) {
+            if (index < features.length - 1) {
+                [features[index], features[index + 1]] = [features[index + 1], features[index]];
+                loadFeaturesItems();
+            }
+        };
+
+        // ============================================
+        // ACTIVITIES MANAGEMENT
+        // ============================================
+        window.addActivityItem = function() {
+            activities.push({
+                id: generateId(),
+                title: "نشاط جديد",
+                description: "وصف النشاط الجديد",
+                icon: "hands",
+                link: "anshita.html"
+            });
+            loadActivitiesItems();
+            showStatus('success', 'تم إضافة نشاط جديد');
+        };
+
+        function loadActivitiesItems() {
+            if (!activitiesContainer) return;
+            
+            activitiesContainer.innerHTML = '';
+            
+            if (!activities || activities.length === 0) {
+                activitiesContainer.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">لا توجد أنشطة. أضف نشاط جديد.</p>';
+                return;
+            }
+            
+            activities.forEach((activity, index) => {
+                const activityCard = document.createElement('div');
+                activityCard.className = 'item-card draggable-item';
+                activityCard.setAttribute('data-index', index);
+                activityCard.setAttribute('draggable', 'true');
+                
+                const titleValue = activity && activity.title ? activity.title : "نشاط جديد";
+                const descValue = activity && activity.description ? activity.description : "وصف النشاط";
+                const iconValue = activity && activity.icon ? activity.icon : "hands";
+                const linkValue = activity && activity.link ? activity.link : "anshita.html";
+                
+                activityCard.innerHTML = `
+                    <div class="item-header">
+                        <div class="item-number">${index + 1}</div>
+                        <div class="item-actions">
+                            <button class="item-action-btn" onclick="moveActivityUp(${index})" ${index === 0 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-up"></i>
+                            </button>
+                            <button class="item-action-btn" onclick="moveActivityDown(${index})" ${index === activities.length - 1 ? 'disabled style="opacity:0.3"' : ''}>
+                                <i class="las la-arrow-down"></i>
+                            </button>
+                            <button class="item-action-btn delete" onclick="removeActivityItem(${index})">
+                                <i class="las la-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">العنوان</label>
+                        <input type="text" class="form-input activity-title" value="${titleValue}" placeholder="العمل المجتمعي والتطوعي" onchange="updateActivity(${index}, 'title', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-input activity-description" onchange="updateActivity(${index}, 'description', this.value)" placeholder="وصف النشاط...">${descValue}</textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">الأيقونة</label>
+                            <select class="form-input activity-icon" onchange="updateActivity(${index}, 'icon', this.value)">
+                                <option value="hands" ${iconValue === 'hands' ? 'selected' : ''}>🤝 تطوع</option>
+                                <option value="chalkboard-teacher" ${iconValue === 'chalkboard-teacher' ? 'selected' : ''}>👨‍🏫 تدريب</option>
+                                <option value="flag" ${iconValue === 'flag' ? 'selected' : ''}>🇪🇬 وطني</option>
+                                <option value="users" ${iconValue === 'users' ? 'selected' : ''}>👥 أنشطة</option>
+                                <option value="graduation-cap" ${iconValue === 'graduation-cap' ? 'selected' : ''}>🎓 تعليم</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">رابط المزيد</label>
+                            <input type="text" class="form-input activity-link" value="${linkValue}" placeholder="anshita.html" onchange="updateActivity(${index}, 'link', this.value)">
+                        </div>
+                    </div>
+                `;
+                activitiesContainer.appendChild(activityCard);
+            });
+        }
+
+        window.updateActivity = function(index, field, value) {
+            if (activities && activities[index]) {
+                activities[index][field] = value;
+            }
+        };
+
+        window.removeActivityItem = function(index) {
+            if (confirm('هل أنت متأكد من حذف هذا النشاط؟')) {
+                activities.splice(index, 1);
+                loadActivitiesItems();
+                showStatus('success', 'تم حذف النشاط');
+            }
+        };
+
+        window.moveActivityUp = function(index) {
+            if (index > 0) {
+                [activities[index], activities[index - 1]] = [activities[index - 1], activities[index]];
+                loadActivitiesItems();
+            }
+        };
+
+        window.moveActivityDown = function(index) {
+            if (index < activities.length - 1) {
+                [activities[index], activities[index + 1]] = [activities[index + 1], activities[index]];
+                loadActivitiesItems();
+            }
+        };
+
+        // ============================================
+        // PREVIEW FUNCTIONS
+        // ============================================
+        function updateAllPreviews() {
+            updateHeaderPreview();
+            updateStatisticsPreview();
+            updateFeaturesPreview();
+            updateSocialPreview();
+            updateContactPreview();
+        }
+
+        function updateHeaderPreview() {
+            if (headerSiteName) headerSiteName.textContent = siteNameInput.value || 'كيان شباب الوطن';
+            if (headerLogo) headerLogo.src = logoUrlInput.value || 'https://via.placeholder.com/50';
+        }
+
+        function updateStatisticsPreview() {
+            if (!previewStats) return;
+            
+            previewStats.innerHTML = '';
+            
+            if (!statistics || statistics.length === 0) {
+                previewStats.innerHTML = '<p style="color: var(--text-secondary); text-align: center; grid-column: 1 / -1;">لا توجد إحصاءات</p>';
+                return;
+            }
+            
+            // عرض جميع الإحصاءات في شبكة
+            statistics.forEach(stat => {
+                const statEl = document.createElement('div');
+                statEl.className = 'preview-stat';
+                statEl.innerHTML = `
+                    <div class="preview-stat-number">${stat.number || '0'}</div>
+                    <div class="preview-stat-text">${stat.text || 'إحصائية'}</div>
+                `;
+                previewStats.appendChild(statEl);
+            });
+        }
+
+        function updateFeaturesPreview() {
+            if (!previewFeatures) return;
+            
+            previewFeatures.innerHTML = '';
+            
+            if (!features || features.length === 0) {
+                previewFeatures.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">لا توجد مميزات</p>';
+                return;
+            }
+            
+            features.forEach(feature => {
+                const featureEl = document.createElement('div');
+                featureEl.style.cssText = `
+                    background: var(--bg-color);
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    border-right: 3px solid var(--primary-color);
+                `;
+                featureEl.innerHTML = `
+                    <div style="font-weight: bold; color: var(--primary-color); margin-bottom: 5px;">
+                        <i class="las la-${feature.icon || 'star'}"></i>
+                        ${feature.title || 'ميزة'}
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                        ${feature.description ? feature.description.substring(0, 50) : 'وصف الميزة'}${feature.description && feature.description.length > 50 ? '...' : ''}
+                    </div>
+                `;
+                previewFeatures.appendChild(featureEl);
+            });
+        }
+
+        function updateSocialPreview() {
+            if (!previewSocial) return;
+            
+            previewSocial.innerHTML = '';
+            
+            const socialPlatforms = [
+                { id: 'whatsapp', icon: 'lab la-whatsapp', color: '#25D366' },
+                { id: 'instagram', icon: 'lab la-instagram', color: '#E4405F' },
+                { id: 'facebook', icon: 'lab la-facebook-f', color: '#1877F2' },
+                { id: 'twitter', icon: 'lab la-twitter', color: '#1DA1F2' },
+                { id: 'youtube', icon: 'lab la-youtube', color: '#FF0000' },
+                { id: 'telegram', icon: 'lab la-telegram', color: '#0088cc' }
+            ];
+            
+            socialPlatforms.forEach(platform => {
+                const input = document.getElementById(platform.id);
+                if (input && input.value && input.value.trim()) {
+                    const link = document.createElement('a');
+                    link.href = input.value;
+                    link.target = '_blank';
+                    link.className = 'social-icon-preview';
+                    link.innerHTML = `<i class="${platform.icon}"></i>`;
+                    link.style.background = platform.color;
+                    previewSocial.appendChild(link);
+                }
+            });
+        }
+
+        function updateContactPreview() {
+            if (!previewContact) return;
+            
+            previewContact.innerHTML = `
+                <div style="margin-bottom: 10px;">
+                    <strong>العنوان:</strong> ${contactLocationInput ? (contactLocationInput.value || 'غير محدد') : 'غير محدد'}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>الهاتف:</strong> ${contactPhoneInput ? (contactPhoneInput.value || 'غير محدد') : 'غير محدد'}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>البريد:</strong> ${contactEmailInput ? (contactEmailInput.value || 'غير محدد') : 'غير محدد'}
+                </div>
+                <div>
+                    <strong>المواعيد:</strong> ${contactHoursInput ? (contactHoursInput.value || 'غير محدد') : 'غير محدد'}
+                </div>
+            `;
+        }
+
+        window.updateAllPreviews = updateAllPreviews;
+
+        // ============================================
+        // FIREBASE FUNCTIONS
+        // ============================================
+        async function loadAllSettings() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    console.error('Firebase not initialized');
+                    hideLoading();
+                    
+                    // Load default data
+                    await createDefaultContent();
+                    return;
+                }
+                
+                // Load settings
+                const settingsDoc = await db.collection('site_settings').doc('main_settings').get();
+                
+                // Load content
+                const contentDoc = await db.collection('site_content').doc('main_content').get();
+                
+                if (settingsDoc.exists) {
+                    const settings = settingsDoc.data();
+                    
+                    // Basic Settings
+                    if (siteNameInput) siteNameInput.value = settings.siteName || '';
+                    if (logoUrlInput) logoUrlInput.value = settings.logoUrl || '';
+                    if (siteMottoInput) siteMottoInput.value = settings.motto || 'يد تبني...ويد تحمي';
+                    if (copyrightInput) copyrightInput.value = settings.copyright || '';
+                    if (descriptionInput) descriptionInput.value = settings.description || '';
+                    
+                    // Social Media
+                    if (whatsappInput) whatsappInput.value = settings.socialMedia?.whatsapp || '';
+                    if (instagramInput) instagramInput.value = settings.socialMedia?.instagram || '';
+                    if (facebookInput) facebookInput.value = settings.socialMedia?.facebook || '';
+                    if (twitterInput) twitterInput.value = settings.socialMedia?.twitter || '';
+                    if (youtubeInput) youtubeInput.value = settings.socialMedia?.youtube || '';
+                    if (telegramInput) telegramInput.value = settings.socialMedia?.telegram || '';
+                    
+                    // Contact Info
+                    if (settings.contactInfo) {
+                        if (contactLocationInput) contactLocationInput.value = settings.contactInfo.location || '';
+                        if (contactPhoneInput) contactPhoneInput.value = settings.contactInfo.phone || '';
+                        if (contactEmailInput) contactEmailInput.value = settings.contactInfo.email || '';
+                        if (contactHoursInput) contactHoursInput.value = settings.contactInfo.hours || '';
+                    }
+                }
+                
+                if (contentDoc.exists) {
+                    const content = contentDoc.data();
+                    
+                    // Statistics - تحميل جميع الإحصاءات بدون حد
+                    if (content.stats && Array.isArray(content.stats)) {
+                        statistics = content.stats;
+                    }
+                    loadStatisticsItems();
+                    if (statsDescriptionInput) statsDescriptionInput.value = content.statsDescription || '';
+                    
+                    // Vision, Mission, Goals
+                    if (visionDescriptionInput) visionDescriptionInput.value = content.visionDescription || '';
+                    if (visionInput) visionInput.value = content.vision || '';
+                    if (missionInput) missionInput.value = content.mission || '';
+                    if (goalsInput) goalsInput.value = content.goals || '';
+                    
+                    // Features
+                    if (featuresTitleInput) featuresTitleInput.value = content.featuresTitle || 'لماذا كيان شباب الوطن؟';
+                    if (featuresDescriptionInput) featuresDescriptionInput.value = content.featuresDescription || '';
+                    if (content.features && Array.isArray(content.features)) {
+                        features = content.features;
+                    }
+                    loadFeaturesItems();
+                    
+                    // Activities
+                    if (activitiesTitleInput) activitiesTitleInput.value = content.activitiesTitle || 'أبرز الفعاليات والأنشطة';
+                    if (activitiesDescriptionInput) activitiesDescriptionInput.value = content.activitiesDescription || '';
+                    if (content.activities && Array.isArray(content.activities)) {
+                        activities = content.activities;
+                    }
+                    loadActivitiesItems();
+                    
+                    // Contact Description
+                    if (contactDescriptionInput) contactDescriptionInput.value = content.contactDescription || '';
+                    
+                    // Hero Content
+                    if (heroDescriptionInput) heroDescriptionInput.value = content.heroDescription || '';
+                    if (heroBadgeInput) heroBadgeInput.value = content.heroBadge || 'مبادرة وطنية';
+                } else {
+                    // Create default content if it doesn't exist
+                    await createDefaultContent();
+                }
+                
+                // Update all previews
+                updateAllPreviews();
+                
+                showStatus('success', 'تم تحميل جميع الإعدادات بنجاح!');
+                
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showStatus('error', 'حدث خطأ في تحميل الإعدادات');
+                await createDefaultContent();
+            } finally {
+                hideLoading();
+            }
+        }
+
+        window.saveSettings = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const settingsData = {
+                    siteName: siteNameInput ? siteNameInput.value.trim() : '',
+                    logoUrl: logoUrlInput ? logoUrlInput.value.trim() : '',
+                    motto: siteMottoInput ? siteMottoInput.value.trim() : '',
+                    copyright: copyrightInput ? copyrightInput.value.trim() : '',
+                    description: descriptionInput ? descriptionInput.value.trim() : '',
+                    socialMedia: {
+                        whatsapp: whatsappInput ? whatsappInput.value.trim() : '',
+                        instagram: instagramInput ? instagramInput.value.trim() : '',
+                        facebook: facebookInput ? facebookInput.value.trim() : '',
+                        twitter: twitterInput ? twitterInput.value.trim() : '',
+                        youtube: youtubeInput ? youtubeInput.value.trim() : '',
+                        telegram: telegramInput ? telegramInput.value.trim() : ''
+                    },
+                    contactInfo: {
+                        location: contactLocationInput ? contactLocationInput.value.trim() : '',
+                        phone: contactPhoneInput ? contactPhoneInput.value.trim() : '',
+                        email: contactEmailInput ? contactEmailInput.value.trim() : '',
+                        hours: contactHoursInput ? contactHoursInput.value.trim() : ''
+                    },
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_settings').doc('main_settings').set(settingsData, { merge: true });
+                
+                updateHeaderPreview();
+                updateSocialPreview();
+                updateContactPreview();
+                
+                showStatus('success', 'تم حفظ الإعدادات الأساسية بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                showStatus('error', 'حدث خطأ في حفظ الإعدادات');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveStatistics = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                // تم إزالة شرط التحقق من العدد - يمكن حفظ أي عدد من الإحصاءات
+                const contentData = {
+                    stats: statistics,
+                    statsDescription: statsDescriptionInput ? statsDescriptionInput.value.trim() : '',
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_content').doc('main_content').set(contentData, { merge: true });
+                
+                updateStatisticsPreview();
+                showStatus('success', `تم حفظ ${statistics.length} إحصائية بنجاح!`);
+                
+            } catch (error) {
+                console.error('Error saving statistics:', error);
+                showStatus('error', 'حدث خطأ في حفظ الإحصاءات');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveVisionMissionGoals = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const contentData = {
+                    vision: visionInput ? visionInput.value.trim() : '',
+                    mission: missionInput ? missionInput.value.trim() : '',
+                    goals: goalsInput ? goalsInput.value.trim() : '',
+                    visionDescription: visionDescriptionInput ? visionDescriptionInput.value.trim() : '',
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_content').doc('main_content').set(contentData, { merge: true });
+                
+                showStatus('success', 'تم حفظ الرؤية والرسالة والأهداف بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving vision/mission/goals:', error);
+                showStatus('error', 'حدث خطأ في الحفظ');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveFeatures = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const contentData = {
+                    features: features,
+                    featuresTitle: featuresTitleInput ? featuresTitleInput.value.trim() : '',
+                    featuresDescription: featuresDescriptionInput ? featuresDescriptionInput.value.trim() : '',
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_content').doc('main_content').set(contentData, { merge: true });
+                
+                updateFeaturesPreview();
+                showStatus('success', 'تم حفظ المميزات بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving features:', error);
+                showStatus('error', 'حدث خطأ في حفظ المميزات');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveActivities = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const contentData = {
+                    activities: activities,
+                    activitiesTitle: activitiesTitleInput ? activitiesTitleInput.value.trim() : '',
+                    activitiesDescription: activitiesDescriptionInput ? activitiesDescriptionInput.value.trim() : '',
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_content').doc('main_content').set(contentData, { merge: true });
+                
+                showStatus('success', 'تم حفظ الأنشطة بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving activities:', error);
+                showStatus('error', 'حدث خطأ في حفظ الأنشطة');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveContactInfo = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const settingsData = {
+                    contactInfo: {
+                        location: contactLocationInput ? contactLocationInput.value.trim() : '',
+                        phone: contactPhoneInput ? contactPhoneInput.value.trim() : '',
+                        email: contactEmailInput ? contactEmailInput.value.trim() : '',
+                        hours: contactHoursInput ? contactHoursInput.value.trim() : ''
+                    },
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_settings').doc('main_settings').set(settingsData, { merge: true });
+                
+                updateContactPreview();
+                showStatus('success', 'تم حفظ بيانات التواصل بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving contact info:', error);
+                showStatus('error', 'حدث خطأ في حفظ بيانات التواصل');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveContentTexts = async function() {
+            try {
+                showLoading();
+                
+                if (!db) {
+                    showStatus('error', 'Firebase غير متصل');
+                    hideLoading();
+                    return;
+                }
+                
+                const contentData = {
+                    heroDescription: heroDescriptionInput ? heroDescriptionInput.value.trim() : '',
+                    heroBadge: heroBadgeInput ? heroBadgeInput.value.trim() : '',
+                    contactDescription: contactDescriptionInput ? contactDescriptionInput.value.trim() : '',
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('site_content').doc('main_content').set(contentData, { merge: true });
+                
+                showStatus('success', 'تم حفظ النصوص الوصفية بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving content texts:', error);
+                showStatus('error', 'حدث خطأ في حفظ النصوص');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        window.saveAllChanges = async function() {
+            try {
+                showLoading();
+                
+                await window.saveSettings();
+                await window.saveStatistics();
+                await window.saveVisionMissionGoals();
+                await window.saveFeatures();
+                await window.saveActivities();
+                await window.saveContactInfo();
+                await window.saveContentTexts();
+                
+                showStatus('success', 'تم حفظ جميع التغييرات بنجاح!');
+                
+            } catch (error) {
+                console.error('Error saving all changes:', error);
+                showStatus('error', 'حدث خطأ في حفظ بعض التغييرات');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        async function createDefaultContent() {
+            // Initialize with default data - 4 إحصاءات افتراضية
+            statistics = [
+                { id: generateId(), number: "5,000+", text: "شاب وشابة منضمين", icon: "users" },
+                { id: generateId(), number: "120+", text: "فعالية وأنشطة منفذة", icon: "calendar-check" },
+                { id: generateId(), number: "15+", text: "فرع في مختلف المدن", icon: "map-marker-alt" },
+                { id: generateId(), number: "25+", text: "جائزة وتكريم حصل عليها الكيان", icon: "award" }
+            ];
+            
+            features = [
+                { 
+                    id: generateId(),
+                    title: "برامج تدريبية متخصصة", 
+                    description: "ندرب الشباب على المهارات القيادية والتقنية والمهنية التي يحتاجها سوق العمل عبر ورش عمل ودورات احترافية.",
+                    icon: "graduation-cap"
+                },
+                { 
+                    id: generateId(),
+                    title: "مبادرات مجتمعية", 
+                    description: "ننظم حملات تطوعية ومبادرات خدمة المجتمع التي تساهم في حل المشكلات الاجتماعية وتعزيز التكافل.",
+                    icon: "hands-helping"
+                },
+                { 
+                    id: generateId(),
+                    title: "حملات توعوية", 
+                    description: "نطلق حملات توعوية في مختلف المجالات الصحية والبيئية والوطنية لرفع مستوى الوعي المجتمعي.",
+                    icon: "bullhorn"
+                },
+                { 
+                    id: generateId(),
+                    title: "شبكة تواصل واسعة", 
+                    description: "نتيح للشباب فرصة التواصل وتبادل الخبرات مع أقرانهم من مختلف التخصصات والخلفيات.",
+                    icon: "network-wired"
+                }
+            ];
+            
+            activities = [
+                { 
+                    id: generateId(),
+                    title: "العمل المجتمعي والتطوعي", 
+                    description: "مبادرات تطوعية تخدم المجتمع وتدعم الفئات الأكثر احتياجًا، وتشمل حملات تنظيف، توزيع سلال غذائية، وزيارات دار المسنين.",
+                    icon: "hands",
+                    link: "anshita.html"
+                },
+                { 
+                    id: generateId(),
+                    title: "التدريب والتأهيل", 
+                    description: "برامج تدريبية لصناعة قيادات شبابية واعية، تشمل ورش عمل في المهارات القيادية، الاتصال الفعال، وإدارة المشاريع.",
+                    icon: "chalkboard-teacher",
+                    link: "tadrebat.html"
+                },
+                { 
+                    id: generateId(),
+                    title: "الأنشطة الوطنية", 
+                    description: "فعاليات تعزز الانتماء والوعي الوطني، تشمل احتفالات بالمناسبات الوطنية، ندوات تاريخية، ومسابقات ثقافية وطنية.",
+                    icon: "flag",
+                    link: "akhbar.html"
+                }
+            ];
+            
+            // Load items
+            loadStatisticsItems();
+            loadFeaturesItems();
+            loadActivitiesItems();
+            
+            // Set input values
+            if (statsDescriptionInput) statsDescriptionInput.value = "إنجازاتنا تتحدث عن جودة برامجنا وتأثيرها في المجتمع";
+            if (visionDescriptionInput) visionDescriptionInput.value = "أسسنا وغاياتنا التي نعمل من أجلها";
+            if (visionInput) visionInput.value = "أن نكون المنظمة الشبابية الرائدة في تمكين الشباب وخدمة المجتمع على المستوى الوطني والإقليمي.";
+            if (missionInput) missionInput.value = "تمكين الشباب وبناء قدراتهم للمساهمة في تنمية الوطن وتعزيز الانتماء الوطني من خلال برامج ومبادرات نوعية.";
+            if (goalsInput) goalsInput.value = "1. تنمية المهارات القيادية والتقنية للشباب\n2. تعزيز الانتماء والوعي الوطني\n3. المشاركة الفعالة في خدمة المجتمع\n4. دعم الأفكار الإبداعية والمشاريع الابتكارية\n5. بناء شراكات استراتيجية مع الجهات المعنية";
+            if (featuresTitleInput) featuresTitleInput.value = "لماذا كيان شباب الوطن؟";
+            if (featuresDescriptionInput) featuresDescriptionInput.value = "نقدم مجموعة متنوعة من المميزات والبرامج التي صممت خصيصًا لتمكين الشباب وتطوير مهاراتهم";
+            if (activitiesTitleInput) activitiesTitleInput.value = "أبرز الفعاليات والأنشطة";
+            if (activitiesDescriptionInput) activitiesDescriptionInput.value = "ننظم مجموعة متنوعة من الفعاليات التي تلبي اهتمامات الشباب وتطور مهاراتهم";
+            if (heroDescriptionInput) heroDescriptionInput.value = "منصة وطنية تهدف إلى تمكين الشباب، وتعزيز الانتماء الوطني، وبناء قدرات الأجيال القادمة من خلال برامج ومبادرات نوعية تخدم المجتمع وتطور المهارات.";
+            if (heroBadgeInput) heroBadgeInput.value = "مبادرة وطنية";
+            if (contactDescriptionInput) contactDescriptionInput.value = "نحن هنا للإجابة على جميع استفساراتكم واقتراحاتكم";
+            
+            updateAllPreviews();
+            
+            showStatus('success', 'تم تحميل البيانات الافتراضية');
+        }
+
+        // ============================================
+        // TAB MANAGEMENT
+        // ============================================
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const tabElement = document.getElementById(`${tabId}Tab`);
+                if (tabElement) tabElement.classList.add('active');
+            });
+        });
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        if (saveAllBtn) {
+            saveAllBtn.addEventListener('click', window.saveAllChanges);
+        }
+
+        // Auto-save on input for basic settings
+        const autoSaveInputs = [
+            siteNameInput, logoUrlInput, siteMottoInput, copyrightInput, descriptionInput,
+            whatsappInput, instagramInput, facebookInput, twitterInput, youtubeInput, telegramInput,
+            contactLocationInput, contactPhoneInput, contactEmailInput, contactHoursInput
+        ];
+
+        autoSaveInputs.forEach(input => {
+            if (input) {
+                input.addEventListener('input', () => {
+                    updateAllPreviews();
+                });
+            }
+        });
+
+        // ============================================
+        // DRAG AND DROP FUNCTIONALITY
+        // ============================================
+        function setupDragAndDrop() {
+            let draggedItem = null;
+            
+            document.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('draggable-item')) {
+                    draggedItem = e.target;
+                    e.target.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                }
+            });
+            
+            document.addEventListener('dragend', function(e) {
+                if (draggedItem) {
+                    draggedItem.classList.remove('dragging');
+                    draggedItem = null;
+                }
+            });
+            
+            document.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+            
+            document.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (draggedItem && e.target && e.target.classList && e.target.classList.contains('draggable-item')) {
+                    const targetIndex = parseInt(e.target.getAttribute('data-index'));
+                    const draggedIndex = parseInt(draggedItem.getAttribute('data-index'));
+                    
+                    if (!isNaN(targetIndex) && !isNaN(draggedIndex)) {
+                        if (draggedItem.closest('#statsContainer')) {
+                            [statistics[draggedIndex], statistics[targetIndex]] = [statistics[targetIndex], statistics[draggedIndex]];
+                            loadStatisticsItems();
+                        } else if (draggedItem.closest('#featuresContainer')) {
+                            [features[draggedIndex], features[targetIndex]] = [features[targetIndex], features[draggedIndex]];
+                            loadFeaturesItems();
+                        } else if (draggedItem.closest('#activitiesContainer')) {
+                            [activities[draggedIndex], activities[targetIndex]] = [activities[targetIndex], activities[draggedIndex]];
+                            loadActivitiesItems();
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            console.log('DOM loaded, initializing...');
+            
+            // إضافة إحصاءات افتراضية في البداية
+            if (statistics.length === 0) {
+                statistics = [
+                    { id: generateId(), number: "5,000+", text: "شاب وشابة منضمين", icon: "users" },
+                    { id: generateId(), number: "120+", text: "فعالية وأنشطة منفذة", icon: "calendar-check" },
+                    { id: generateId(), number: "15+", text: "فرع في مختلف المدن", icon: "map-marker-alt" },
+                    { id: generateId(), number: "25+", text: "جائزة وتكريم حصل عليها الكيان", icon: "award" }
+                ];
+            }
+            
+            // Load settings
+            await loadAllSettings();
+            
+            // Add event listeners
+            if (statsDescriptionInput) {
+                statsDescriptionInput.addEventListener('input', updateStatisticsPreview);
+            }
+            if (featuresTitleInput) {
+                featuresTitleInput.addEventListener('input', updateFeaturesPreview);
+            }
+            if (featuresDescriptionInput) {
+                featuresDescriptionInput.addEventListener('input', updateFeaturesPreview);
+            }
+            if (contactDescriptionInput) {
+                contactDescriptionInput.addEventListener('input', updateContactPreview);
+            }
+            
+            // Set up drag and drop
+            setupDragAndDrop();
+            
+            console.log('Initialization complete');
+        });
+    </script>
+</body>
+</html>

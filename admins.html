@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيان شباب الوطن - إدارة المسؤولين</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-hover: #1d4d54;
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 16px;
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+        }
+
+        .dark-mode {
+            --primary-color: #e63946;
+            --primary-hover: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-hover: #2a6e78;
+            --bg-color: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --card-bg: #1e1e1e;
+            --text-primary: #f8f9fa;
+            --text-secondary: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #343a40;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --gradient-primary: linear-gradient(135deg, #e63946 0%, #c4161c 100%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 70px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .theme-btn {
+            background: var(--gradient-primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 100px 30px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--text-primary);
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-primary);
+            border-radius: 2px;
+        }
+
+        .add-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Filters */
+        .filters-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .filter-input {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .filter-select {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Admins Table */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .admins-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admins-table th {
+            text-align: right;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .admins-table td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .admins-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admins-table tr:hover td {
+            background: var(--bg-secondary);
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-secondary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .admin-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-fullname {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .admin-username {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .role-super {
+            background: rgba(196, 22, 28, 0.1);
+            color: var(--primary-color);
+        }
+
+        .role-admin {
+            background: rgba(42, 110, 120, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .role-moderator {
+            background: rgba(212, 160, 23, 0.1);
+            color: #d4a017;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        .status-active {
+            background: #28a745;
+        }
+
+        .status-inactive {
+            background: #dc3545;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .edit-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .permissions-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .permission-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            padding: 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 20px;
+            }
+            
+            .logo-main {
+                font-size: 1.5rem;
+            }
+            
+            .user-details {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 80px 20px 30px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .add-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="las la-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 class="logo-main">كيان</h1>
+                    <p class="logo-sub">شباب الوطن</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <div class="user-info" id="userProfile">
+                <div class="user-avatar" id="userAvatar">م</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">مسؤول النظام</div>
+                    <div class="user-role" id="userRole">مدير عام</div>
+                </div>
+            </div>
+            <button class="theme-btn" id="themeToggle">
+                <i class="las la-moon"></i>
+            </button>
+            <a href="index.html" class="back-btn">
+                <i class="las la-arrow-right"></i>
+                <span>العودة للرئيسية</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">إدارة المسؤولين</h1>
+            <button class="add-btn" id="addAdminBtn">
+                <i class="las la-plus-circle"></i>
+                <span>إضافة مسؤول جديد</span>
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">بحث</label>
+                    <input type="text" class="filter-input" id="searchInput" placeholder="بحث بالاسم أو البريد الإلكتروني...">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">الدور</label>
+                    <select class="filter-select" id="roleFilter">
+                        <option value="all">جميع الأدوار</option>
+                        <option value="super_admin">مدير عام</option>
+                        <option value="admin">مسؤول</option>
+                        <option value="moderator">مشرف</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">الحالة</label>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admins Table -->
+        <div class="table-container">
+            <table class="admins-table" id="adminsTable">
+                <thead>
+                    <tr>
+                        <th>المسؤول</th>
+                        <th>الدور</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>آخر ظهور</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminsList">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+            <div id="loadingState" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>جاري تحميل البيانات...</p>
+            </div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i class="las la-user-shield"></i>
+                </div>
+                <h3>لا يوجد مسؤولين</h3>
+                <p>قم بإضافة أول مسؤول في النظام</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Admin Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">إضافة مسؤول جديد</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="adminForm">
+                    <input type="hidden" id="adminId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل</label>
+                        <input type="text" class="form-input" id="fullName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اسم المستخدم</label>
+                        <input type="text" class="form-input" id="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور</label>
+                        <input type="password" class="form-input" id="password" placeholder="اترك فارغاً إذا لم ترد التغيير">
+                        <small style="color: var(--text-muted);">اترك فارغاً إذا لم ترد تغيير كلمة المرور</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الدور</label>
+                        <select class="form-select" id="role" required>
+                            <option value="super_admin">مدير عام</option>
+                            <option value="admin">مسؤول</option>
+                            <option value="moderator">مشرف</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">القسم</label>
+                        <input type="text" class="form-input" id="department" placeholder="مثال: الإدارة العامة">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">رقم الموظف</label>
+                        <input type="text" class="form-input" id="employeeId">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الحالة</label>
+                        <select class="form-select" id="status">
+                            <option value="active">نشط</option>
+                            <option value="inactive">غير نشط</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الصلاحيات الإضافية</label>
+                        <div class="permissions-group" id="permissions">
+                            <label class="permission-item">
+                                <input type="checkbox" class="permission-checkbox" value="manage_users"> إدارة المستخدمين
+                            </label>
+                            <label class="permission-item">
+                                <input type="checkbox" class="permission-checkbox" value="manage_admins"> إدارة المسؤولين
+                            </label>
+                            <label class="permission-item">
+                                <input type="checkbox" class="permission-checkbox" value="manage_content"> إدارة المحتوى
+                            </label>
+                            <label class="permission-item">
+                                <input type="checkbox" class="permission-checkbox" value="manage_settings"> إدارة الإعدادات
+                            </label>
+                            <label class="permission-item">
+                                <input type="checkbox" class="permission-checkbox" value="view_reports"> عرض التقارير
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelModal">إلغاء</button>
+                <button class="btn btn-primary" id="saveAdmin">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">تأكيد الحذف</h2>
+                <button class="modal-close" id="closeDeleteModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="text-align: center; margin: 20px 0; color: var(--text-secondary);">
+                    هل أنت متأكد من حذف هذا المسؤول؟ لا يمكن التراجع عن هذا الإجراء.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDelete">إلغاء</button>
+                <button class="btn btn-primary" id="confirmDelete" style="background: var(--primary-color);">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 كيان شباب الوطن. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const addAdminBtn = document.getElementById('addAdminBtn');
+        const adminModal = document.getElementById('adminModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const closeModal = document.getElementById('closeModal');
+        const cancelModal = document.getElementById('cancelModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const saveAdmin = document.getElementById('saveAdmin');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const searchInput = document.getElementById('searchInput');
+        const roleFilter = document.getElementById('roleFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const adminsList = document.getElementById('adminsList');
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+
+        // Current user session
+        let currentUser = null;
+        let selectedAdminId = null;
+        let adminsData = [];
+
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeIcon.className = 'las la-sun';
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeIcon.className = 'las la-moon';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                document.body.classList.remove('dark-mode');
+                themeIcon.className = 'las la-moon';
+                localStorage.setItem('kaian-theme', 'light');
+            } else {
+                document.body.classList.add('dark-mode');
+                themeIcon.className = 'las la-sun';
+                localStorage.setItem('kaian-theme', 'dark');
+            }
+        });
+
+        // Session Management
+        function checkSession() {
+            const session = localStorage.getItem('kaian-admin-session');
+            if (!session) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            
+            try {
+                currentUser = JSON.parse(session);
+                const currentTime = new Date().getTime();
+                const sessionAge = currentTime - currentUser.loginTime;
+                
+                if (sessionAge > 12 * 60 * 60 * 1000) {
+                    localStorage.removeItem('kaian-admin-session');
+                    window.location.href = 'login.html';
+                    return null;
+                }
+                
+                return currentUser;
+            } catch (error) {
+                console.error('Session error:', error);
+                localStorage.removeItem('kaian-admin-session');
+                window.location.href = 'login.html';
+                return null;
+            }
+        }
+
+        // Load User Profile
+        async function loadUserProfile() {
+            if (currentUser) {
+                try {
+                    const adminRef = db.collection('admins').doc(currentUser.username);
+                    const doc = await adminRef.get();
+                    
+                    if (doc.exists) {
+                        const adminData = doc.data();
+                        userName.textContent = adminData.displayName || currentUser.username;
+                        userRole.textContent = adminData.role === 'super_admin' ? 'مدير عام' : 
+                                              adminData.role === 'admin' ? 'مسؤول' : 'مشرف';
+                        userAvatar.textContent = (adminData.displayName || currentUser.username).charAt(0);
+                    } else {
+                        userName.textContent = currentUser.displayName || currentUser.username;
+                        userRole.textContent = currentUser.role === 'super_admin' ? 'مدير عام' : 'مسؤول';
+                        userAvatar.textContent = (currentUser.displayName || currentUser.username).charAt(0);
+                    }
+                } catch (error) {
+                    console.error('Error loading user profile:', error);
+                }
+            }
+        }
+
+        // Load Admins
+        async function loadAdmins() {
+            try {
+                loadingState.style.display = 'block';
+                adminsList.style.display = 'none';
+                emptyState.style.display = 'none';
+
+                const snapshot = await db.collection('admins').get();
+                
+                if (snapshot.empty) {
+                    loadingState.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                adminsData = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                filterAndDisplayAdmins();
+
+            } catch (error) {
+                console.error('Error loading admins:', error);
+                alert('حدث خطأ في تحميل البيانات');
+            } finally {
+                loadingState.style.display = 'none';
+            }
+        }
+
+        // Filter and Display Admins
+        function filterAndDisplayAdmins() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const roleValue = roleFilter.value;
+            const statusValue = statusFilter.value;
+
+            const filteredAdmins = adminsData.filter(admin => {
+                const matchesSearch = admin.displayName?.toLowerCase().includes(searchTerm) ||
+                                     admin.email?.toLowerCase().includes(searchTerm) ||
+                                     admin.username?.toLowerCase().includes(searchTerm);
+                
+                const matchesRole = roleValue === 'all' || admin.role === roleValue;
+                const matchesStatus = statusValue === 'all' || admin.status === statusValue;
+                
+                return matchesSearch && matchesRole && matchesStatus;
+            });
+
+            if (filteredAdmins.length === 0) {
+                adminsList.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="las la-search"></i>
+                                </div>
+                                <h3>لا توجد نتائج</h3>
+                                <p>لا يوجد مسؤولين مطابقين لمعايير البحث</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                displayAdmins(filteredAdmins);
+            }
+            
+            adminsList.style.display = 'table-row-group';
+        }
+
+        // Display Admins in Table
+        function displayAdmins(admins) {
+            const html = admins.map(admin => {
+                const roleText = admin.role === 'super_admin' ? 'مدير عام' :
+                                admin.role === 'admin' ? 'مسؤول' : 'مشرف';
+                
+                const roleClass = admin.role === 'super_admin' ? 'role-super' :
+                                 admin.role === 'admin' ? 'role-admin' : 'role-moderator';
+                
+                const statusClass = admin.status === 'active' ? 'status-active' : 'status-inactive';
+                const statusText = admin.status === 'active' ? 'نشط' : 'غير نشط';
+                
+                const lastSeen = admin.lastLogin ? new Date(admin.lastLogin.toDate()).toLocaleString('ar-SA') : 'لم يسجل بعد';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="admin-info">
+                                <div class="admin-avatar">${admin.displayName?.charAt(0) || admin.username?.charAt(0)}</div>
+                                <div class="admin-details">
+                                    <span class="admin-fullname">${admin.displayName || admin.username}</span>
+                                    <span class="admin-username">@${admin.username}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="role-badge ${roleClass}">${roleText}</span>
+                        </td>
+                        <td>${admin.email}</td>
+                        <td>${lastSeen}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}"></span>
+                            ${statusText}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view-btn" onclick="viewAdmin('${admin.id}')" title="عرض">
+                                    <i class="las la-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn" onclick="editAdmin('${admin.id}')" title="تعديل">
+                                    <i class="las la-edit"></i>
+                                </button>
+                                <button class="action-btn delete-btn" onclick="deleteAdmin('${admin.id}')" title="حذف">
+                                    <i class="las la-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            adminsList.innerHTML = html;
+        }
+
+        // View Admin
+        window.viewAdmin = async function(adminId) {
+            try {
+                const admin = adminsData.find(a => a.id === adminId);
+                if (admin) {
+                    const roleText = admin.role === 'super_admin' ? 'مدير عام' :
+                                    admin.role === 'admin' ? 'مسؤول' : 'مشرف';
+                    
+                    alert(`معلومات المسؤول:
+                        
+الاسم: ${admin.displayName || admin.username}
+اسم المستخدم: @${admin.username}
+البريد الإلكتروني: ${admin.email}
+الدور: ${roleText}
+القسم: ${admin.department || 'غير محدد'}
+رقم الموظف: ${admin.employeeId || 'غير محدد'}
+الحالة: ${admin.status === 'active' ? 'نشط' : 'غير نشط'}
+آخر ظهور: ${admin.lastLogin ? new Date(admin.lastLogin.toDate()).toLocaleString('ar-SA') : 'لم يسجل بعد'}`);
+                }
+            } catch (error) {
+                console.error('Error viewing admin:', error);
+            }
+        };
+
+        // Edit Admin
+        window.editAdmin = async function(adminId) {
+            try {
+                const admin = adminsData.find(a => a.id === adminId);
+                if (admin) {
+                    document.getElementById('modalTitle').textContent = 'تعديل بيانات المسؤول';
+                    document.getElementById('adminId').value = admin.id;
+                    document.getElementById('fullName').value = admin.displayName || '';
+                    document.getElementById('username').value = admin.username || '';
+                    document.getElementById('email').value = admin.email || '';
+                    document.getElementById('password').value = ''; // Clear password field
+                    document.getElementById('role').value = admin.role || 'admin';
+                    document.getElementById('department').value = admin.department || '';
+                    document.getElementById('employeeId').value = admin.employeeId || '';
+                    document.getElementById('status').value = admin.status || 'active';
+                    
+                    // Set permissions
+                    const permissions = admin.permissions || [];
+                    document.querySelectorAll('.permission-checkbox').forEach(cb => {
+                        cb.checked = permissions.includes(cb.value);
+                    });
+                    
+                    adminModal.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error editing admin:', error);
+            }
+        };
+
+        // Delete Admin
+        window.deleteAdmin = function(adminId) {
+            selectedAdminId = adminId;
+            deleteModal.classList.add('active');
+        };
+
+        // Save Admin
+        saveAdmin.addEventListener('click', async () => {
+            try {
+                const adminId = document.getElementById('adminId').value;
+                const fullName = document.getElementById('fullName').value;
+                const username = document.getElementById('username').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const role = document.getElementById('role').value;
+                const department = document.getElementById('department').value;
+                const employeeId = document.getElementById('employeeId').value;
+                const status = document.getElementById('status').value;
+                
+                // Get permissions
+                const permissions = [];
+                document.querySelectorAll('.permission-checkbox:checked').forEach(cb => {
+                    permissions.push(cb.value);
+                });
+
+                // Validate
+                if (!fullName || !username || !email || !role) {
+                    alert('يرجى ملء جميع الحقول المطلوبة');
+                    return;
+                }
+
+                // Validate email format
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    alert('يرجى إدخال بريد إلكتروني صحيح');
+                    return;
+                }
+
+                // Check if username exists (for new admin)
+                if (!adminId) {
+                    const existingAdmin = await db.collection('admins').doc(username).get();
+                    if (existingAdmin.exists) {
+                        alert('اسم المستخدم موجود بالفعل');
+                        return;
+                    }
+                }
+
+                const adminData = {
+                    displayName: fullName,
+                    username: username,
+                    email: email,
+                    role: role,
+                    department: department,
+                    employeeId: employeeId,
+                    status: status,
+                    permissions: permissions,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // Add password if provided
+                if (password) {
+                    adminData.password = btoa(password); // Simple encoding (use proper hashing in production)
+                }
+
+                if (adminId) {
+                    // Update existing admin
+                    await db.collection('admins').doc(adminId).update(adminData);
+                    
+                    // Log activity
+                    await db.collection('login_logs').add({
+                        username: currentUser.username,
+                        action: 'update_admin',
+                        target: username,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    alert('تم تحديث بيانات المسؤول بنجاح');
+                } else {
+                    // Add new admin
+                    adminData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    adminData.lastLogin = null;
+                    
+                    await db.collection('admins').doc(username).set(adminData);
+                    
+                    // Log activity
+                    await db.collection('login_logs').add({
+                        username: currentUser.username,
+                        action: 'add_admin',
+                        target: username,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    alert('تم إضافة المسؤول بنجاح');
+                }
+
+                // Close modal and refresh
+                adminModal.classList.remove('active');
+                await loadAdmins();
+
+            } catch (error) {
+                console.error('Error saving admin:', error);
+                alert('حدث خطأ في حفظ البيانات');
+            }
+        });
+
+        // Confirm Delete
+        confirmDelete.addEventListener('click', async () => {
+            if (selectedAdminId) {
+                try {
+                    // Check if trying to delete self
+                    const admin = adminsData.find(a => a.id === selectedAdminId);
+                    if (admin && admin.username === currentUser.username) {
+                        alert('لا يمكنك حذف حسابك الحالي');
+                        deleteModal.classList.remove('active');
+                        return;
+                    }
+
+                    // Delete admin
+                    await db.collection('admins').doc(selectedAdminId).delete();
+                    
+                    // Log activity
+                    await db.collection('login_logs').add({
+                        username: currentUser.username,
+                        action: 'delete_admin',
+                        target: admin?.username,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    alert('تم حذف المسؤول بنجاح');
+                    deleteModal.classList.remove('active');
+                    await loadAdmins();
+
+                } catch (error) {
+                    console.error('Error deleting admin:', error);
+                    alert('حدث خطأ في حذف المسؤول');
+                }
+            }
+        });
+
+        // Add Admin Button
+        addAdminBtn.addEventListener('click', () => {
+            // Reset form
+            document.getElementById('modalTitle').textContent = 'إضافة مسؤول جديد';
+            document.getElementById('adminForm').reset();
+            document.getElementById('adminId').value = '';
+            document.getElementById('password').required = true;
+            
+            // Set default values
+            document.getElementById('status').value = 'active';
+            
+            adminModal.classList.add('active');
+        });
+
+        // Close Modals
+        function closeAllModals() {
+            adminModal.classList.remove('active');
+            deleteModal.classList.remove('active');
+        }
+
+        closeModal.addEventListener('click', closeAllModals);
+        cancelModal.addEventListener('click', closeAllModals);
+        closeDeleteModal.addEventListener('click', closeAllModals);
+        cancelDelete.addEventListener('click', closeAllModals);
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === adminModal) closeAllModals();
+            if (e.target === deleteModal) closeAllModals();
+        });
+
+        // Search and Filter Events
+        searchInput.addEventListener('input', filterAndDisplayAdmins);
+        roleFilter.addEventListener('change', filterAndDisplayAdmins);
+        statusFilter.addEventListener('change', filterAndDisplayAdmins);
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            
+            const user = checkSession();
+            if (!user) return;
+            
+            await loadUserProfile();
+            await loadAdmins();
+        });
+
+        // Real-time updates
+        db.collection('admins').onSnapshot(() => {
+            loadAdmins();
+        });
+    </script>
+</body>
+</html>

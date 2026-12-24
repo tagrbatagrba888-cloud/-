@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن الكيان - كيان شباب الوطن</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-hover: #1d4d54;
+            --secondary-light: #3a8d9a;
+            --accent-color: #d4a017;
+            --accent-hover: #b08612;
+            --accent-light: #e6b730;
+            
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 16px;
+            
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+            --gradient-accent: linear-gradient(135deg, #d4a017 0%, #b08612 100%);
+        }
+
+        .dark-mode {
+            --primary-color: #e63946;
+            --primary-hover: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-hover: #2a6e78;
+            --secondary-light: #4db5c4;
+            --accent-color: #e6b730;
+            --accent-hover: #d4a017;
+            --accent-light: #f3d264;
+            
+            --bg-color: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --card-bg: #1e1e1e;
+            --text-primary: #f8f9fa;
+            --text-secondary: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #343a40;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+            
+            --gradient-primary: linear-gradient(135deg, #e63946 0%, #c4161c 100%);
+            --gradient-secondary: linear-gradient(135deg, #3a8d9a 0%, #2a6e78 100%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(196, 22, 28, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(42, 110, 120, 0.05) 0%, transparent 20%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .dark-mode body {
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(230, 57, 70, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(58, 141, 154, 0.1) 0%, transparent 20%);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 70px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        /* Header Right */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-info:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .theme-btn {
+            background: var(--gradient-primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Admin Toolbar */
+        .admin-toolbar {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px 30px;
+            margin: 100px 30px 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .toolbar-title i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        .admin-btn.primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(196, 22, 28, 0.3);
+        }
+
+        .admin-btn.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(196, 22, 28, 0.4);
+        }
+
+        .admin-btn.secondary {
+            background: var(--gradient-secondary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(42, 110, 120, 0.3);
+        }
+
+        .admin-btn.secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(42, 110, 120, 0.4);
+        }
+
+        .admin-btn.accent {
+            background: var(--gradient-accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+
+        .admin-btn.accent:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(212, 160, 23, 0.4);
+        }
+
+        .admin-btn.outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .admin-btn.outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 0 30px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .about-hero {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .about-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .about-description {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            max-width: 900px;
+        }
+
+        /* Video Section */
+        .video-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .video-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .about-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .about-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .card-action-btn.edit {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .card-action-btn.delete {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .card-action-btn.preview {
+            background: var(--gradient-accent);
+            color: white;
+        }
+
+        .card-action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* PDF Link */
+        .pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            background: var(--gradient-secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .pdf-link:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: var(--text-primary);
+            font-size: 1.8rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+        }
+
+        .modal-btn.save {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .modal-btn.cancel {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Preview Mode */
+        .preview-mode .admin-toolbar,
+        .preview-mode .card-actions,
+        .preview-mode .admin-only {
+            display: none !important;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 20px;
+                height: 60px;
+            }
+
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3rem;
+            }
+
+            .logo-main {
+                font-size: 1.5rem;
+            }
+
+            .logo-sub {
+                display: none;
+            }
+
+            .back-link span {
+                display: none;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .admin-toolbar {
+                margin: 80px 20px 20px;
+                padding: 20px;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .admin-btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .main-content {
+                padding: 0 20px 30px;
+            }
+
+            .about-hero {
+                padding: 30px;
+            }
+
+            .about-hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .about-description {
+                font-size: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            .modal-content {
+                padding: 30px;
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-btn {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+
+            .admin-btn span {
+                display: none;
+            }
+
+            .about-hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .about-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .about-card:nth-child(1) { animation-delay: 0.1s; }
+        .about-card:nth-child(2) { animation-delay: 0.2s; }
+        .about-card:nth-child(3) { animation-delay: 0.3s; }
+        .about-card:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="las la-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 class="logo-main">كيان</h1>
+                    <p class="logo-sub">شباب الوطن</p>
+                </div>
+            </a>
+            <a href="index.html" class="back-link">
+                <i class="las la-arrow-right"></i>
+                <span>العودة للوحة التحكم</span>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <div class="user-info" id="userProfile">
+                <div class="user-avatar" id="userAvatar">م</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">مسؤول النظام</div>
+                    <div class="user-role" id="userRole">مدير عام</div>
+                </div>
+            </div>
+            <button class="theme-btn" id="themeToggle" aria-label="تبديل الوضع الليلي">
+                <i class="las la-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Admin Toolbar -->
+    <div class="admin-toolbar">
+        <div class="toolbar-title">
+            <i class="las la-tools"></i>
+            <span>شريط أدوات المسؤول</span>
+        </div>
+        <div class="toolbar-actions">
+            <button class="admin-btn primary" id="addVideoBtn">
+                <i class="las la-video"></i>
+                <span>شاهد الفيديو التعريفي</span>
+            </button>
+            <button class="admin-btn secondary" id="addPdfBtn">
+                <i class="las la-file-pdf"></i>
+                <span>اللائحة</span>
+            </button>
+            <button class="admin-btn accent" id="editDescriptionBtn">
+                <i class="las la-edit"></i>
+                <span>الوصف الشامل</span>
+            </button>
+            <button class="admin-btn outline" id="addSectionBtn">
+                <i class="las la-plus-circle"></i>
+                <span>إضافة قسم جديد</span>
+            </button>
+            <button class="admin-btn outline" id="previewBtn">
+                <i class="las la-eye"></i>
+                <span>معاينة</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <div class="about-hero">
+            <h1>عن كيان شباب الوطن</h1>
+            <div class="about-description" id="aboutDescription">
+                كيان شباب الوطن هو مؤسسة وطنية رائدة تهدف إلى تمكين الشباب المصري وتطوير قدراتهم للمساهمة في بناء مستقبل مشرق للوطن.
+            </div>
+        </div>
+
+        <!-- Video Section -->
+        <div class="video-section">
+            <div class="video-container" id="videoContainer">
+                <!-- Video will be loaded here -->
+                <div class="video-placeholder" id="videoPlaceholder">
+                    <i class="las la-video"></i>
+                    <p>لم يتم إضافة فيديو تعريفي بعد</p>
+                    <p style="font-size: 0.9rem;">اضغط على زر "شاهد الفيديو التعريفي" للإضافة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Link -->
+        <div id="pdfContainer"></div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid" id="cardsGrid">
+            <!-- Cards will be loaded here -->
+        </div>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة رابط الفيديو التعريفي</h2>
+                <button class="modal-close" id="closeVideoModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>رابط الفيديو (YouTube)</label>
+                <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn save" id="saveVideo">حفظ</button>
+                <button class="modal-btn cancel" id="cancelVideo">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Modal -->
+    <div class="modal" id="pdfModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة رابط اللائحة</h2>
+                <button class="modal-close" id="closePdfModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>رابط ملف PDF</label>
+                <input type="url" id="pdfUrl" placeholder="https://example.com/law.pdf">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn save" id="savePdf">حفظ</button>
+                <button class="modal-btn cancel" id="cancelPdf">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description Modal -->
+    <div class="modal" id="descriptionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تعديل الوصف الشامل</h2>
+                <button class="modal-close" id="closeDescriptionModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>وصف الكيان</label>
+                <textarea id="descriptionText" rows="6"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn save" id="saveDescription">حفظ</button>
+                <button class="modal-btn cancel" id="cancelDescription">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Modal -->
+    <div class="modal" id="sectionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="sectionModalTitle">إضافة قسم جديد</h2>
+                <button class="modal-close" id="closeSectionModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>عنوان القسم</label>
+                <input type="text" id="sectionTitle" placeholder="مثال: الرؤية, الرسالة, الهدف">
+            </div>
+            <div class="form-group">
+                <label>محتوى القسم</label>
+                <textarea id="sectionContent" rows="4" placeholder="اكتب محتوى القسم هنا..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>الأيقونة</label>
+                <select id="sectionIcon">
+                    <option value="la-eye">الرؤية</option>
+                    <option value="la-bullhorn">الرسالة</option>
+                    <option value="la-bullseye">الأهداف</option>
+                    <option value="la-star">المميزات</option>
+                    <option value="la-gavel">اللائحة</option>
+                    <option value="la-history">التاريخ</option>
+                    <option value="la-flag">القيم</option>
+                    <option value="la-handshake">الشراكات</option>
+                </select>
+            </div>
+            <input type="hidden" id="sectionId">
+            <div class="modal-actions">
+                <button class="modal-btn save" id="saveSection">حفظ</button>
+                <button class="modal-btn cancel" id="cancelSection">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>جاري تحميل البيانات...</p>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const aboutDescription = document.getElementById('aboutDescription');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const pdfContainer = document.getElementById('pdfContainer');
+        const cardsGrid = document.getElementById('cardsGrid');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // Buttons
+        const addVideoBtn = document.getElementById('addVideoBtn');
+        const addPdfBtn = document.getElementById('addPdfBtn');
+        const editDescriptionBtn = document.getElementById('editDescriptionBtn');
+        const addSectionBtn = document.getElementById('addSectionBtn');
+        const previewBtn = document.getElementById('previewBtn');
+
+        // Modals
+        const videoModal = document.getElementById('videoModal');
+        const pdfModal = document.getElementById('pdfModal');
+        const descriptionModal = document.getElementById('descriptionModal');
+        const sectionModal = document.getElementById('sectionModal');
+
+        // Modal inputs
+        const videoUrl = document.getElementById('videoUrl');
+        const pdfUrl = document.getElementById('pdfUrl');
+        const descriptionText = document.getElementById('descriptionText');
+        const sectionTitle = document.getElementById('sectionTitle');
+        const sectionContent = document.getElementById('sectionContent');
+        const sectionIcon = document.getElementById('sectionIcon');
+        const sectionId = document.getElementById('sectionId');
+        const sectionModalTitle = document.getElementById('sectionModalTitle');
+
+        // ============================================
+        // SESSION MANAGEMENT
+        // ============================================
+        let currentUser = null;
+
+        function checkSession() {
+            const session = localStorage.getItem('kaian-admin-session');
+            if (!session) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            
+            try {
+                currentUser = JSON.parse(session);
+                const currentTime = new Date().getTime();
+                const sessionAge = currentTime - currentUser.loginTime;
+                
+                if (sessionAge > 12 * 60 * 60 * 1000) {
+                    localStorage.removeItem('kaian-admin-session');
+                    window.location.href = 'login.html';
+                    return null;
+                }
+                
+                return currentUser;
+            } catch (error) {
+                console.error('Session error:', error);
+                localStorage.removeItem('kaian-admin-session');
+                window.location.href = 'login.html';
+                return null;
+            }
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-theme');
+            const hour = new Date().getHours();
+            
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            } else if (savedTheme === 'light') {
+                enableLightMode();
+            } else {
+                if (hour >= 6 && hour < 18) {
+                    enableLightMode();
+                } else {
+                    enableDarkMode();
+                }
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            themeIcon.className = 'las la-sun';
+            localStorage.setItem('kaian-theme', 'dark');
+        }
+
+        function enableLightMode() {
+            document.body.classList.remove('dark-mode');
+            themeIcon.className = 'las la-moon';
+            localStorage.setItem('kaian-theme', 'light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                enableLightMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+
+        // ============================================
+        // LOAD DATA FROM FIRESTORE
+        // ============================================
+        async function loadAboutData() {
+            try {
+                loadingOverlay.style.display = 'flex';
+
+                // Load description
+                const descriptionDoc = await db.collection('about').doc('description').get();
+                if (descriptionDoc.exists) {
+                    aboutDescription.textContent = descriptionDoc.data().text;
+                    descriptionText.value = descriptionDoc.data().text;
+                }
+
+                // Load video
+                const videoDoc = await db.collection('about').doc('video').get();
+                if (videoDoc.exists && videoDoc.data().url) {
+                    const url = videoDoc.data().url;
+                    const videoId = extractVideoId(url);
+                    if (videoId) {
+                        videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                    } else {
+                        videoContainer.innerHTML = `<iframe src="${url}" frameborder="0" allowfullscreen></iframe>`;
+                    }
+                    videoUrl.value = url;
+                }
+
+                // Load PDF
+                const pdfDoc = await db.collection('about').doc('pdf').get();
+                if (pdfDoc.exists && pdfDoc.data().url) {
+                    const url = pdfDoc.data().url;
+                    pdfContainer.innerHTML = `<a href="${url}" target="_blank" class="pdf-link"><i class="las la-file-pdf"></i> تحميل اللائحة الداخلية للكيان</a>`;
+                    pdfUrl.value = url;
+                }
+
+                // Load sections
+                const sectionsSnapshot = await db.collection('about_sections').orderBy('order', 'asc').get();
+                renderSections(sectionsSnapshot.docs);
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('حدث خطأ في تحميل البيانات');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function renderSections(sections) {
+            if (sections.length === 0) {
+                cardsGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: var(--text-muted);">
+                        <i class="las la-folder-open" style="font-size: 4rem; margin-bottom: 20px;"></i>
+                        <p>لا توجد أقسام حالياً</p>
+                        <p style="font-size: 0.9rem;">اضغط على "إضافة قسم جديد" للإضافة</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cardsGrid.innerHTML = sections.map(doc => {
+                const section = doc.data();
+                return `
+                    <div class="about-card" data-id="${doc.id}">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="las ${section.icon || 'la-info-circle'}"></i>
+                            </div>
+                            <h2 class="card-title">${section.title}</h2>
+                        </div>
+                        <div class="card-content">
+                            ${section.content}
+                        </div>
+                        <div class="card-actions">
+                            <button class="card-action-btn edit" onclick="editSection('${doc.id}')">
+                                <i class="las la-edit"></i>
+                                تعديل
+                            </button>
+                            <button class="card-action-btn delete" onclick="deleteSection('${doc.id}')">
+                                <i class="las la-trash"></i>
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================
+        // CRUD OPERATIONS
+        // ============================================
+        window.editSection = function(id) {
+            db.collection('about_sections').doc(id).get().then(doc => {
+                if (doc.exists) {
+                    const section = doc.data();
+                    sectionTitle.value = section.title;
+                    sectionContent.value = section.content;
+                    sectionIcon.value = section.icon || 'la-eye';
+                    sectionId.value = id;
+                    sectionModalTitle.textContent = 'تعديل القسم';
+                    sectionModal.classList.add('active');
+                }
+            });
+        };
+
+        window.deleteSection = function(id) {
+            if (confirm('هل أنت متأكد من حذف هذا القسم؟')) {
+                db.collection('about_sections').doc(id).delete()
+                    .then(() => {
+                        loadAboutData();
+                    })
+                    .catch(error => {
+                        console.error('Error deleting section:', error);
+                        alert('حدث خطأ في حذف القسم');
+                    });
+            }
+        };
+
+        // ============================================
+        // MODAL HANDLERS
+        // ============================================
+        
+        // Video Modal
+        addVideoBtn.addEventListener('click', () => {
+            videoModal.classList.add('active');
+        });
+
+        document.getElementById('closeVideoModal').addEventListener('click', () => {
+            videoModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelVideo').addEventListener('click', () => {
+            videoModal.classList.remove('active');
+        });
+
+        document.getElementById('saveVideo').addEventListener('click', async () => {
+            const url = videoUrl.value.trim();
+            if (!url) {
+                alert('الرجاء إدخال رابط الفيديو');
+                return;
+            }
+
+            try {
+                loadingOverlay.style.display = 'flex';
+                await db.collection('about').doc('video').set({ url });
+                await loadAboutData();
+                videoModal.classList.remove('active');
+            } catch (error) {
+                console.error('Error saving video:', error);
+                alert('حدث خطأ في حفظ الفيديو');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // PDF Modal
+        addPdfBtn.addEventListener('click', () => {
+            pdfModal.classList.add('active');
+        });
+
+        document.getElementById('closePdfModal').addEventListener('click', () => {
+            pdfModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelPdf').addEventListener('click', () => {
+            pdfModal.classList.remove('active');
+        });
+
+        document.getElementById('savePdf').addEventListener('click', async () => {
+            const url = pdfUrl.value.trim();
+            if (!url) {
+                alert('الرجاء إدخال رابط ملف PDF');
+                return;
+            }
+
+            try {
+                loadingOverlay.style.display = 'flex';
+                await db.collection('about').doc('pdf').set({ url });
+                await loadAboutData();
+                pdfModal.classList.remove('active');
+            } catch (error) {
+                console.error('Error saving PDF:', error);
+                alert('حدث خطأ في حفظ ملف PDF');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // Description Modal
+        editDescriptionBtn.addEventListener('click', async () => {
+            descriptionModal.classList.add('active');
+        });
+
+        document.getElementById('closeDescriptionModal').addEventListener('click', () => {
+            descriptionModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelDescription').addEventListener('click', () => {
+            descriptionModal.classList.remove('active');
+        });
+
+        document.getElementById('saveDescription').addEventListener('click', async () => {
+            const text = descriptionText.value.trim();
+            if (!text) {
+                alert('الرجاء إدخال الوصف');
+                return;
+            }
+
+            try {
+                loadingOverlay.style.display = 'flex';
+                await db.collection('about').doc('description').set({ text });
+                await loadAboutData();
+                descriptionModal.classList.remove('active');
+            } catch (error) {
+                console.error('Error saving description:', error);
+                alert('حدث خطأ في حفظ الوصف');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // Section Modal
+        addSectionBtn.addEventListener('click', () => {
+            sectionTitle.value = '';
+            sectionContent.value = '';
+            sectionIcon.value = 'la-eye';
+            sectionId.value = '';
+            sectionModalTitle.textContent = 'إضافة قسم جديد';
+            sectionModal.classList.add('active');
+        });
+
+        document.getElementById('closeSectionModal').addEventListener('click', () => {
+            sectionModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelSection').addEventListener('click', () => {
+            sectionModal.classList.remove('active');
+        });
+
+        document.getElementById('saveSection').addEventListener('click', async () => {
+            const title = sectionTitle.value.trim();
+            const content = sectionContent.value.trim();
+            const icon = sectionIcon.value;
+            const id = sectionId.value;
+
+            if (!title || !content) {
+                alert('الرجاء إدخال عنوان ومحتوى القسم');
+                return;
+            }
+
+            try {
+                loadingOverlay.style.display = 'flex';
+
+                const sectionData = {
+                    title,
+                    content,
+                    icon,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (id) {
+                    // Update existing section
+                    await db.collection('about_sections').doc(id).update(sectionData);
+                } else {
+                    // Add new section
+                    const countSnapshot = await db.collection('about_sections').get();
+                    sectionData.order = countSnapshot.size;
+                    sectionData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('about_sections').add(sectionData);
+                }
+
+                await loadAboutData();
+                sectionModal.classList.remove('active');
+            } catch (error) {
+                console.error('Error saving section:', error);
+                alert('حدث خطأ في حفظ القسم');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // Preview Mode
+        let isPreview = false;
+        previewBtn.addEventListener('click', () => {
+            isPreview = !isPreview;
+            if (isPreview) {
+                document.body.classList.add('preview-mode');
+                previewBtn.innerHTML = '<i class="las la-edit"></i><span>إنهاء المعاينة</span>';
+            } else {
+                document.body.classList.remove('preview-mode');
+                previewBtn.innerHTML = '<i class="las la-eye"></i><span>معاينة</span>';
+            }
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // ============================================
+        // USER PROFILE
+        // ============================================
+        async function loadUserProfile() {
+            if (currentUser) {
+                try {
+                    const adminRef = db.collection('admins').doc(currentUser.username);
+                    const doc = await adminRef.get();
+                    
+                    if (doc.exists) {
+                        const adminData = doc.data();
+                        const displayName = adminData.displayName || currentUser.username;
+                        const role = adminData.role || currentUser.role;
+                        
+                        userName.textContent = displayName;
+                        userRole.textContent = role === 'super_admin' ? 'مدير عام' : 
+                                               role === 'admin' ? 'مسؤول' : 
+                                               role === 'moderator' ? 'مشرف' : role;
+                        userAvatar.textContent = displayName.charAt(0);
+                    } else {
+                        userName.textContent = currentUser.displayName || currentUser.username;
+                        userRole.textContent = currentUser.role === 'super_admin' ? 'مدير عام' : 'مسؤول';
+                        userAvatar.textContent = (currentUser.displayName || currentUser.username).charAt(0);
+                    }
+                } catch (error) {
+                    console.error('Error loading user profile:', error);
+                }
+            }
+        }
+
+        userProfile.addEventListener('click', () => {
+            if (currentUser) {
+                alert(`معلومات المسؤول:
+الاسم: ${currentUser.displayName || currentUser.username}
+الدور: ${currentUser.role === 'super_admin' ? 'مدير عام' : 'مسؤول'}
+وقت تسجيل الدخول: ${new Date(currentUser.loginTime).toLocaleString('ar-SA')}`);
+            }
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            
+            const user = checkSession();
+            if (!user) return;
+            
+            await loadUserProfile();
+            await loadAboutData();
+
+            // Real-time updates
+            db.collection('about_sections').onSnapshot(() => {
+                loadAboutData();
+            });
+        });
+    </script>
+</body>
+</html>

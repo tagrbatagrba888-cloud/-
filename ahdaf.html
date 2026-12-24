@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيان شباب الوطن - إدارة الأهداف والمميزات</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    <!-- SortableJS for drag & drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-hover: #1d4d54;
+            --secondary-light: #3a8d9a;
+            --accent-color: #d4a017;
+            --accent-hover: #b08612;
+            
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 16px;
+            
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+        }
+
+        .dark-mode {
+            --primary-color: #e63946;
+            --primary-hover: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-hover: #2a6e78;
+            --secondary-light: #4db5c4;
+            
+            --bg-color: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --card-bg: #1e1e1e;
+            --text-primary: #f8f9fa;
+            --text-secondary: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #343a40;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 70px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(5px);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-btn {
+            background: var(--gradient-primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 100px 30px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Search Bar */
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 5px 5px 5px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box i {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 15px 0;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-box button:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        /* Categories Grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .category-header {
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: move;
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .category-stats {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            gap: 15px;
+        }
+
+        .category-stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .category-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .status-active {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .status-inactive {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .action-btn.delete:hover {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .action-btn.toggle:hover {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        /* Items List */
+        .items-list {
+            padding: 20px;
+        }
+
+        .item-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            cursor: move;
+        }
+
+        .item-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .item-card:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .item-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-secondary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .item-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .item-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .status-badge.inactive {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .item-action-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .item-action-btn.delete:hover {
+            background: #dc3545;
+        }
+
+        .add-item-btn {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .add-item-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(196, 22, 28, 0.05);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 2px dashed var(--border-color);
+            margin: 40px 0;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 10;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-close {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Icons Grid */
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+        }
+
+        .icon-option {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .icon-option:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+            border-color: transparent;
+        }
+
+        .icon-option.selected {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            background: var(--card-bg);
+            position: sticky;
+            bottom: 0;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            right: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(-26px);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 20px;
+                height: 60px;
+            }
+
+            .logo-main {
+                font-size: 1.5rem;
+            }
+
+            .logo-sub {
+                display: none;
+            }
+
+            .back-btn span {
+                display: none;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .page-actions {
+                flex-direction: column;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .icons-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .sortable-ghost {
+            opacity: 0.5;
+            background: var(--primary-light);
+            border: 2px dashed var(--primary-color);
+        }
+
+        .sortable-drag {
+            opacity: 0.8;
+            transform: rotate(2deg);
+            box-shadow: var(--shadow-hover);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="las la-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 class="logo-main">كيان</h1>
+                    <p class="logo-sub">شباب الوطن</p>
+                </div>
+            </a>
+            <a href="index.html" class="back-btn">
+                <i class="las la-arrow-right"></i>
+                <span>العودة للرئيسية</span>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <button class="theme-btn" id="themeToggle" aria-label="تبديل الوضع الليلي">
+                <i class="las la-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>الأهداف والمميزات</h1>
+                <p>إدارة الأقسام والبيانات - يمكنك إنشاء أقسام متعددة وإضافة بيانات داخل كل قسم</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn-primary" id="createCategoryBtn">
+                    <i class="las la-plus-circle"></i>
+                    <span>إنشاء قسم جديد</span>
+                </button>
+                <button class="btn-secondary" id="refreshBtn">
+                    <i class="las la-sync-alt"></i>
+                    <span>تحديث</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-box">
+                <i class="las la-search"></i>
+                <input type="text" id="searchInput" placeholder="بحث في الأقسام والبيانات...">
+                <button id="searchBtn">بحث</button>
+            </div>
+        </div>
+
+        <!-- Categories Container -->
+        <div id="categoriesContainer">
+            <!-- Categories will be loaded here -->
+        </div>
+
+        <!-- Empty State (shown when no categories) -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="las la-folder-open"></i>
+            <h3>لا توجد أقسام بعد</h3>
+            <p>ابدأ بإنشاء أول قسم للأهداف أو المميزات أو أي محتوى تريده</p>
+            <button class="btn-primary" onclick="document.getElementById('createCategoryBtn').click()">
+                <i class="las la-plus-circle"></i>
+                إنشاء أول قسم
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 كيان شباب الوطن. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <!-- Create/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">إنشاء قسم جديد</h2>
+                <button class="modal-close" onclick="closeCategoryModal()">
+                    <i class="las la-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <div class="form-group">
+                        <label>اسم القسم</label>
+                        <input type="text" id="categoryName" placeholder="مثال: أهدافنا الاستراتيجية" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف (اختياري)</label>
+                        <textarea id="categoryDescription" placeholder="وصف مختصر للقسم..." rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>اختر الأيقونة</label>
+                        <div class="icons-grid" id="iconsGrid">
+                            <!-- Icons will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الحالة</label>
+                            <select id="categoryStatus">
+                                <option value="active">مفعل</option>
+                                <option value="inactive">معطل</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ترتيب العرض</label>
+                            <input type="number" id="categoryOrder" value="0" min="0">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeCategoryModal()">إلغاء</button>
+                <button class="btn-primary" onclick="saveCategory()">حفظ القسم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Item Modal -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="itemModalTitle">إنشاء بيانات جديدة</h2>
+                <button class="modal-close" onclick="closeItemModal()">
+                    <i class="las la-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="itemForm">
+                    <input type="hidden" id="itemCategoryId">
+                    <div class="form-group">
+                        <label>العنوان</label>
+                        <input type="text" id="itemTitle" placeholder="عنوان الهدف أو الميزة" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف</label>
+                        <textarea id="itemDescription" placeholder="وصف تفصيلي..." rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>أيقونة مخصصة (اختياري)</label>
+                        <div class="icons-grid" id="itemIconsGrid">
+                            <!-- Icons will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الحالة</label>
+                            <select id="itemStatus">
+                                <option value="active">مفعل</option>
+                                <option value="inactive">معطل</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الترتيب</label>
+                            <input type="number" id="itemOrder" value="0" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>رابط إضافي (اختياري)</label>
+                        <input type="url" id="itemLink" placeholder="https://...">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeItemModal()">إلغاء</button>
+                <button class="btn-primary" onclick="saveItem()">حفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>جاري تحميل البيانات...</p>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const categoriesContainer = document.getElementById('categoriesContainer');
+        const emptyState = document.getElementById('emptyState');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const createCategoryBtn = document.getElementById('createCategoryBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+
+        // Modal Elements
+        const categoryModal = document.getElementById('categoryModal');
+        const categoryModalTitle = document.getElementById('categoryModalTitle');
+        const itemModal = document.getElementById('itemModal');
+        const itemModalTitle = document.getElementById('itemModalTitle');
+
+        // Form Elements
+        const categoryForm = document.getElementById('categoryForm');
+        const categoryId = document.getElementById('categoryId');
+        const categoryName = document.getElementById('categoryName');
+        const categoryDescription = document.getElementById('categoryDescription');
+        const categoryStatus = document.getElementById('categoryStatus');
+        const categoryOrder = document.getElementById('categoryOrder');
+        const iconsGrid = document.getElementById('iconsGrid');
+
+        const itemForm = document.getElementById('itemForm');
+        const itemId = document.getElementById('itemId');
+        const itemCategoryId = document.getElementById('itemCategoryId');
+        const itemTitle = document.getElementById('itemTitle');
+        const itemDescription = document.getElementById('itemDescription');
+        const itemStatus = document.getElementById('itemStatus');
+        const itemOrder = document.getElementById('itemOrder');
+        const itemLink = document.getElementById('itemLink');
+        const itemIconsGrid = document.getElementById('itemIconsGrid');
+
+        // ============================================
+        // STATE
+        // ============================================
+        let currentCategoryId = null;
+        let currentItemId = null;
+        let selectedIcon = 'las la-bullseye';
+        let selectedItemIcon = 'las la-bullseye';
+        let categories = [];
+        let items = {};
+
+        // ============================================
+        // ICONS LIST (من مكتبة Line Awesome)
+        // ============================================
+        const icons = [
+            'las la-bullseye', 'las la-star', 'las la-heart', 'las la-flag', 'las la-trophy',
+            'las la-gem', 'las la-crown', 'las la-rocket', 'las la-chart-line', 'las la-chart-bar',
+            'las la-chart-pie', 'las la-users', 'las la-user-tie', 'las la-handshake', 'las la-fist-raised',
+            'las la-hand-holding-heart', 'las la-hand-holding-usd', 'las la-balance-scale', 'las la-gavel',
+            'las la-scale-balanced', 'las la-eye', 'las la-eye-dropper', 'las la-bullhorn', 'las la-lightbulb',
+            'las la-brain', 'las la-cogs', 'las la-tools', 'las la-wrench', 'las la-hammer',
+            'las la-microscope', 'las la-flask', 'las la-atom', 'las la-dna', 'las la-leaf',
+            'las la-tree', 'las la-seedling', 'las la-globe', 'las la-map', 'las la-map-marked-alt',
+            'las la-compass', 'las la-road', 'las la-bicycle', 'las la-car', 'las la-train',
+            'las la-bus', 'las la-ship', 'las la-plane', 'las la-rocket', 'las la-space-shuttle',
+            'las la-satellite', 'las la-meteor', 'las la-sun', 'las la-moon', 'las la-cloud',
+            'las la-cloud-rain', 'las la-cloud-sun', 'las la-cloud-moon', 'las la-wind', 'las la-snowflake',
+            'las la-fire', 'las la-water', 'las la-mountain', 'las la-umbrella', 'las la-volcano',
+            'las la-campground', 'las la-tree', 'las la-pagelines', 'las la-feather', 'las la-feather-alt',
+            'las la-paw', 'las la-dog', 'las la-cat', 'las la-hippo', 'las la-dragon',
+            'las la-dove', 'las la-fish', 'las la-frog', 'las la-crow', 'las la-spider',
+            'las la-otter', 'las la-kiwi-bird', 'las la-dumbbell', 'las la-basketball-ball', 'las la-football-ball',
+            'las la-baseball-ball', 'las la-golf-ball', 'las la-table-tennis', 'las la-bowling-ball',
+            'las la-hockey-puck', 'las la-quidditch', 'las la-futbol', 'las la-volleyball-ball',
+            'las la-chess-king', 'las la-chess-queen', 'las la-chess-bishop', 'las la-chess-knight',
+            'las la-chess-rook', 'las la-chess-pawn', 'las la-chess-board', 'las la-puzzle-piece',
+            'las la-puzzle', 'las la-cube', 'las la-cubes', 'las la-box', 'las la-boxes',
+            'las la-archive', 'las la-database', 'las la-server', 'las la-hdd', 'las la-sd-card',
+            'las la-usb', 'las la-ethernet', 'las la-wifi', 'las la-bluetooth', 'las la-broadcast-tower',
+            'las la-phone', 'las la-mobile', 'las la-tablet', 'las la-laptop', 'las la-desktop',
+            'las la-tv', 'las la-radio', 'las la-camera', 'las la-camera-retro', 'las la-video',
+            'las la-film', 'las la-clapperboard', 'las la-music', 'las la-headphones', 'las la-drum',
+            'las la-drum-steelpan', 'las la-guitar', 'las la-piano', 'las la-saxophone', 'las la-trumpet',
+            'las la-violin', 'las la-microphone', 'las la-microphone-alt', 'las la-volume-up',
+            'las la-volume-down', 'las la-volume-mute', 'las la-headphones', 'las la-head-side-cough',
+            'las la-head-side-mask', 'las la-head-side-virus', 'las la-lungs', 'las la-lungs-virus',
+            'las la-heartbeat', 'las la-heart-broken', 'las la-heart', 'las la-heartbeat', 'las la-heart-circle'
+        ];
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-theme');
+            const hour = new Date().getHours();
+            
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            } else if (savedTheme === 'light') {
+                enableLightMode();
+            } else {
+                if (hour >= 6 && hour < 18) {
+                    enableLightMode();
+                } else {
+                    enableDarkMode();
+                }
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            themeIcon.className = 'las la-sun';
+            localStorage.setItem('kaian-theme', 'dark');
+        }
+
+        function enableLightMode() {
+            document.body.classList.remove('dark-mode');
+            themeIcon.className = 'las la-moon';
+            localStorage.setItem('kaian-theme', 'light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                enableLightMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+
+        // ============================================
+        // RENDER ICONS GRID
+        // ============================================
+        function renderIconsGrid() {
+            const iconsHTML = icons.map(icon => `
+                <div class="icon-option" data-icon="${icon}" onclick="selectIcon('${icon}')">
+                    <i class="${icon}"></i>
+                </div>
+            `).join('');
+            
+            iconsGrid.innerHTML = iconsHTML;
+            itemIconsGrid.innerHTML = iconsHTML;
+        }
+
+        function selectIcon(icon) {
+            selectedIcon = icon;
+            document.querySelectorAll('#iconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === icon) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        function selectItemIcon(icon) {
+            selectedItemIcon = icon;
+            document.querySelectorAll('#itemIconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === icon) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        // ============================================
+        // CATEGORY MODAL FUNCTIONS
+        // ============================================
+        function openCreateCategoryModal() {
+            currentCategoryId = null;
+            categoryModalTitle.textContent = 'إنشاء قسم جديد';
+            categoryName.value = '';
+            categoryDescription.value = '';
+            categoryStatus.value = 'active';
+            categoryOrder.value = categories.length;
+            selectedIcon = 'las la-bullseye';
+            
+            document.querySelectorAll('#iconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === selectedIcon) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            categoryModal.classList.add('active');
+        }
+
+        function openEditCategoryModal(category) {
+            currentCategoryId = category.id;
+            categoryModalTitle.textContent = 'تعديل القسم';
+            categoryName.value = category.name;
+            categoryDescription.value = category.description || '';
+            categoryStatus.value = category.status;
+            categoryOrder.value = category.order || 0;
+            selectedIcon = category.icon || 'las la-bullseye';
+            
+            document.querySelectorAll('#iconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === selectedIcon) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            categoryModal.classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            categoryModal.classList.remove('active');
+        }
+
+        // ============================================
+        // ITEM MODAL FUNCTIONS
+        // ============================================
+        function openCreateItemModal(categoryId) {
+            currentItemId = null;
+            itemModalTitle.textContent = 'إنشاء بيانات جديدة';
+            itemCategoryId.value = categoryId;
+            itemTitle.value = '';
+            itemDescription.value = '';
+            itemStatus.value = 'active';
+            itemOrder.value = (items[categoryId]?.length || 0);
+            itemLink.value = '';
+            selectedItemIcon = 'las la-bullseye';
+            
+            document.querySelectorAll('#itemIconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === selectedItemIcon) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            itemModal.classList.add('active');
+        }
+
+        function openEditItemModal(item) {
+            currentItemId = item.id;
+            itemModalTitle.textContent = 'تعديل البيانات';
+            itemCategoryId.value = item.categoryId;
+            itemTitle.value = item.title;
+            itemDescription.value = item.description;
+            itemStatus.value = item.status;
+            itemOrder.value = item.order || 0;
+            itemLink.value = item.link || '';
+            selectedItemIcon = item.icon || 'las la-bullseye';
+            
+            document.querySelectorAll('#itemIconsGrid .icon-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.dataset.icon === selectedItemIcon) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            itemModal.classList.add('active');
+        }
+
+        function closeItemModal() {
+            itemModal.classList.remove('active');
+        }
+
+        // ============================================
+        // SAVE FUNCTIONS
+        // ============================================
+        async function saveCategory() {
+            if (!categoryName.value.trim()) {
+                alert('الرجاء إدخال اسم القسم');
+                return;
+            }
+
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                const categoryData = {
+                    name: categoryName.value.trim(),
+                    description: categoryDescription.value.trim(),
+                    icon: selectedIcon,
+                    status: categoryStatus.value,
+                    order: parseInt(categoryOrder.value) || 0,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (currentCategoryId) {
+                    // Update existing category
+                    await db.collection('goals_categories').doc(currentCategoryId).update(categoryData);
+                } else {
+                    // Create new category
+                    categoryData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('goals_categories').add(categoryData);
+                }
+
+                closeCategoryModal();
+                loadCategories();
+            } catch (error) {
+                console.error('Error saving category:', error);
+                alert('حدث خطأ في حفظ القسم');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function saveItem() {
+            if (!itemTitle.value.trim()) {
+                alert('الرجاء إدخال العنوان');
+                return;
+            }
+
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                const itemData = {
+                    categoryId: itemCategoryId.value,
+                    title: itemTitle.value.trim(),
+                    description: itemDescription.value.trim(),
+                    icon: selectedItemIcon,
+                    status: itemStatus.value,
+                    order: parseInt(itemOrder.value) || 0,
+                    link: itemLink.value.trim() || null,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (currentItemId) {
+                    // Update existing item
+                    await db.collection('goals_items').doc(currentItemId).update(itemData);
+                } else {
+                    // Create new item
+                    itemData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('goals_items').add(itemData);
+                }
+
+                closeItemModal();
+                loadCategories();
+            } catch (error) {
+                console.error('Error saving item:', error);
+                alert('حدث خطأ في حفظ البيانات');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // DELETE FUNCTIONS
+        // ============================================
+        async function deleteCategory(categoryId) {
+            if (!confirm('هل أنت متأكد من حذف هذا القسم؟ سيتم حذف جميع البيانات المرتبطة به')) {
+                return;
+            }
+
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                // Delete all items in this category
+                const itemsSnapshot = await db.collection('goals_items')
+                    .where('categoryId', '==', categoryId)
+                    .get();
+
+                const batch = db.batch();
+                itemsSnapshot.docs.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+
+                // Delete the category
+                batch.delete(db.collection('goals_categories').doc(categoryId));
+
+                await batch.commit();
+                loadCategories();
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                alert('حدث خطأ في حذف القسم');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function deleteItem(itemId) {
+            if (!confirm('هل أنت متأكد من حذف هذا العنصر؟')) {
+                return;
+            }
+
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                await db.collection('goals_items').doc(itemId).delete();
+                loadCategories();
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                alert('حدث خطأ في حذف العنصر');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // TOGGLE STATUS FUNCTIONS
+        // ============================================
+        async function toggleCategoryStatus(categoryId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                await db.collection('goals_categories').doc(categoryId).update({
+                    status: newStatus
+                });
+                loadCategories();
+            } catch (error) {
+                console.error('Error toggling category status:', error);
+                alert('حدث خطأ في تغيير الحالة');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function toggleItemStatus(itemId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                await db.collection('goals_items').doc(itemId).update({
+                    status: newStatus
+                });
+                loadCategories();
+            } catch (error) {
+                console.error('Error toggling item status:', error);
+                alert('حدث خطأ في تغيير الحالة');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // LOAD DATA
+        // ============================================
+        async function loadCategories(searchTerm = '') {
+            loadingOverlay.style.display = 'flex';
+
+            try {
+                // Load categories
+                const categoriesSnapshot = await db.collection('goals_categories')
+                    .orderBy('order')
+                    .get();
+
+                categories = categoriesSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Filter categories by search term
+                let filteredCategories = categories;
+                if (searchTerm) {
+                    filteredCategories = categories.filter(cat => 
+                        cat.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        cat.description?.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+
+                // Load items for each category
+                const itemsSnapshot = await db.collection('goals_items').get();
+                items = {};
+                itemsSnapshot.docs.forEach(doc => {
+                    const item = { id: doc.id, ...doc.data() };
+                    if (!items[item.categoryId]) {
+                        items[item.categoryId] = [];
+                    }
+                    items[item.categoryId].push(item);
+                });
+
+                // Sort items by order
+                Object.keys(items).forEach(key => {
+                    items[key].sort((a, b) => (a.order || 0) - (b.order || 0));
+                });
+
+                if (filteredCategories.length === 0) {
+                    categoriesContainer.innerHTML = '';
+                    emptyState.style.display = 'block';
+                } else {
+                    emptyState.style.display = 'none';
+                    renderCategories(filteredCategories);
+                }
+
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                alert('حدث خطأ في تحميل البيانات');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        function renderCategories(categoriesToRender) {
+            const categoriesHTML = categoriesToRender.map(category => {
+                const categoryItems = items[category.id] || [];
+                const itemsHTML = categoryItems.map(item => `
+                    <div class="item-card" data-item-id="${item.id}">
+                        <div class="item-header">
+                            <div class="item-icon">
+                                <i class="${item.icon || 'las la-bullseye'}"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">${item.title}</div>
+                                <div class="item-description">${item.description}</div>
+                            </div>
+                        </div>
+                        <div class="item-footer">
+                            <div class="item-status">
+                                <span class="status-badge ${item.status === 'active' ? 'active' : 'inactive'}">
+                                    ${item.status === 'active' ? 'مفعل' : 'معطل'}
+                                </span>
+                                ${item.link ? `<a href="${item.link}" target="_blank" style="color: var(--primary-color)"><i class="las la-external-link-alt"></i></a>` : ''}
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="toggleItemStatus('${item.id}', '${item.status}')" title="${item.status === 'active' ? 'تعطيل' : 'تفعيل'}">
+                                    <i class="las ${item.status === 'active' ? 'la-eye-slash' : 'la-eye'}"></i>
+                                </button>
+                                <button class="item-action-btn" onclick="openEditItemModal(${JSON.stringify(item).replace(/"/g, '&quot;')})" title="تعديل">
+                                    <i class="las la-edit"></i>
+                                </button>
+                                <button class="item-action-btn delete" onclick="deleteItem('${item.id}')" title="حذف">
+                                    <i class="las la-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="category-card" data-category-id="${category.id}">
+                        <div class="category-header">
+                            <div class="category-icon">
+                                <i class="${category.icon || 'las la-bullseye'}"></i>
+                            </div>
+                            <div class="category-info">
+                                <div class="category-name">${category.name}</div>
+                                <div class="category-stats">
+                                    <span><i class="las la-list"></i> ${categoryItems.length} عنصر</span>
+                                    <span class="category-status ${category.status === 'active' ? 'status-active' : 'status-inactive'}">
+                                        ${category.status === 'active' ? 'مفعل' : 'معطل'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="items-list" data-category-id="${category.id}">
+                            ${itemsHTML}
+                            
+                            <button class="add-item-btn" onclick="openCreateItemModal('${category.id}')">
+                                <i class="las la-plus-circle"></i>
+                                <span>إنشاء بيانات جديدة</span>
+                            </button>
+                        </div>
+
+                        <div class="category-actions" style="padding: 0 20px 20px;">
+                            <button class="action-btn" onclick="openEditCategoryModal(${JSON.stringify(category).replace(/"/g, '&quot;')})" title="تعديل القسم">
+                                <i class="las la-edit"></i>
+                            </button>
+                            <button class="action-btn toggle" onclick="toggleCategoryStatus('${category.id}', '${category.status}')" title="${category.status === 'active' ? 'تعطيل' : 'تفعيل'}">
+                                <i class="las ${category.status === 'active' ? 'la-eye-slash' : 'la-eye'}"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteCategory('${category.id}')" title="حذف القسم">
+                                <i class="las la-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            categoriesContainer.innerHTML = categoriesHTML;
+
+            // Initialize drag & drop after rendering
+            initializeDragAndDrop();
+        }
+
+        // ============================================
+        // DRAG & DROP
+        // ============================================
+        function initializeDragAndDrop() {
+            // Categories drag and drop
+            const categoryCards = document.querySelectorAll('.category-card');
+            categoryCards.forEach(card => {
+                const itemsList = card.querySelector('.items-list');
+                if (itemsList) {
+                    new Sortable(itemsList, {
+                        animation: 150,
+                        handle: '.item-card',
+                        ghostClass: 'sortable-ghost',
+                        dragClass: 'sortable-drag',
+                        onEnd: async function(evt) {
+                            const categoryId = evt.target.dataset.categoryId;
+                            const itemIds = Array.from(evt.target.children)
+                                .filter(el => el.classList.contains('item-card'))
+                                .map(el => el.dataset.itemId);
+
+                            // Update orders in Firestore
+                            const batch = db.batch();
+                            itemIds.forEach((itemId, index) => {
+                                const itemRef = db.collection('goals_items').doc(itemId);
+                                batch.update(itemRef, { order: index });
+                            });
+                            await batch.commit();
+                        }
+                    });
+                }
+            });
+
+            // Categories reordering
+            const categoriesGrid = document.querySelector('.categories-grid');
+            if (categoriesGrid) {
+                new Sortable(categoriesGrid, {
+                    animation: 150,
+                    handle: '.category-header',
+                    ghostClass: 'sortable-ghost',
+                    dragClass: 'sortable-drag',
+                    onEnd: async function(evt) {
+                        const categoryIds = Array.from(evt.target.children)
+                            .map(el => el.dataset.categoryId);
+
+                        // Update orders in Firestore
+                        const batch = db.batch();
+                        categoryIds.forEach((categoryId, index) => {
+                            const categoryRef = db.collection('goals_categories').doc(categoryId);
+                            batch.update(categoryRef, { order: index });
+                        });
+                        await batch.commit();
+                    }
+                });
+            }
+        }
+
+        // ============================================
+        // SEARCH FUNCTION
+        // ============================================
+        function search() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            loadCategories(searchTerm);
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        createCategoryBtn.addEventListener('click', openCreateCategoryModal);
+        refreshBtn.addEventListener('click', () => loadCategories());
+        searchBtn.addEventListener('click', search);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                search();
+            }
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === categoryModal) {
+                closeCategoryModal();
+            }
+            if (e.target === itemModal) {
+                closeItemModal();
+            }
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            renderIconsGrid();
+            await loadCategories();
+
+            // Real-time updates
+            db.collection('goals_categories').onSnapshot(() => {
+                loadCategories();
+            });
+
+            db.collection('goals_items').onSnapshot(() => {
+                loadCategories();
+            });
+        });
+    </script>
+</body>
+</html>

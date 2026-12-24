@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيان شباب الوطن - إدارة التدريبات والدراسة</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+    <!-- Line Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #c4161c;
+            --primary-hover: #9a1015;
+            --primary-light: #e63946;
+            --secondary-color: #2a6e78;
+            --secondary-hover: #1d4d54;
+            --secondary-light: #3a8d9a;
+            --accent-color: #d4a017;
+            --accent-hover: #b08612;
+            --accent-light: #e6b730;
+            
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 16px;
+            
+            --gradient-primary: linear-gradient(135deg, #c4161c 0%, #9a1015 100%);
+            --gradient-secondary: linear-gradient(135deg, #2a6e78 0%, #1d4d54 100%);
+            --gradient-accent: linear-gradient(135deg, #d4a017 0%, #b08612 100%);
+            
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        .dark-mode {
+            --primary-color: #e63946;
+            --primary-hover: #c4161c;
+            --primary-light: #ff6b6b;
+            --secondary-color: #3a8d9a;
+            --secondary-hover: #2a6e78;
+            --secondary-light: #4db5c4;
+            --accent-color: #e6b730;
+            --accent-hover: #d4a017;
+            --accent-light: #f3d264;
+            
+            --bg-color: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --card-bg: #1e1e1e;
+            --text-primary: #f8f9fa;
+            --text-secondary: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #343a40;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+            
+            --gradient-primary: linear-gradient(135deg, #e63946 0%, #c4161c 100%);
+            --gradient-secondary: linear-gradient(135deg, #3a8d9a 0%, #2a6e78 100%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 70px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .motto-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: var(--gradient-secondary);
+            color: white;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-info:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .theme-btn {
+            background: var(--gradient-primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn span {
+            display: inline;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 100px 30px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            padding: 18px 30px;
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn i {
+            font-size: 1.3rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+            background: rgba(196, 22, 28, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: rgba(196, 22, 28, 0.1);
+        }
+
+        .tab-content {
+            padding: 30px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.2);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Training Cards Grid */
+        .training-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .training-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .training-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .training-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: var(--gradient-secondary);
+            position: relative;
+        }
+
+        .training-status {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        .status-published {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-draft {
+            background: var(--warning-color);
+            color: #212529;
+        }
+
+        .status-full {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--danger-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 1;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .training-content {
+            padding: 20px;
+        }
+
+        .training-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .training-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Statistics Section */
+        .training-stats {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stats-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .stats-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-normal {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: #212529;
+        }
+
+        .badge-full {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .stats-numbers {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .stat-separator {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-normal {
+            background: var(--success-color);
+        }
+
+        .progress-warning {
+            background: var(--warning-color);
+        }
+
+        .progress-full {
+            background: var(--danger-color);
+        }
+
+        .stats-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .remaining-count {
+            color: var(--text-secondary);
+        }
+
+        .remaining-count i {
+            color: var(--primary-color);
+            margin-left: 5px;
+        }
+
+        .full-message {
+            color: var(--danger-color);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .full-message i {
+            font-size: 1rem;
+        }
+
+        .training-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .meta-item i {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .training-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .price-free {
+            color: var(--success-color);
+        }
+
+        .training-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .action-btn.edit {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .action-btn.publish {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .action-btn.unpublish {
+            background: var(--warning-color);
+            color: #212529;
+        }
+
+        .action-btn.attendance {
+            background: var(--gradient-accent);
+            color: white;
+        }
+
+        .action-btn.code {
+            background: var(--info-color);
+            color: white;
+        }
+
+        /* Day Selector */
+        .day-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .day-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .day-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* Members List */
+        .members-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .member-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .member-number {
+            width: 35px;
+            height: 35px;
+            background: var(--gradient-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .member-details {
+            display: flex;
+            gap: 15px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .member-details i {
+            color: var(--primary-color);
+            margin-left: 5px;
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .member-action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .member-action-btn.confirm {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .member-action-btn.confirm:hover {
+            background: #218838;
+        }
+
+        .member-action-btn.remove {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .member-action-btn.remove:hover {
+            background: #bb2d3b;
+        }
+
+        .member-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .member-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .status-attended {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-not-attended {
+            background: var(--warning-color);
+            color: #212529;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(196, 22, 28, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            display: none;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .price-field {
+            display: none;
+        }
+
+        /* Code Input Group */
+        .code-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .code-input-group input {
+            flex: 1;
+        }
+
+        .code-input-group button {
+            padding: 12px 20px;
+            background: var(--gradient-secondary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .code-input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.2);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 20px;
+                height: 60px;
+            }
+
+            .logo-main {
+                font-size: 1.5rem;
+            }
+
+            .motto-badge {
+                display: none;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .logout-btn span {
+                display: none;
+            }
+
+            .logout-btn {
+                padding: 8px;
+            }
+
+            .main-content {
+                padding: 80px 15px 30px;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .tabs-header {
+                flex-wrap: nowrap;
+            }
+
+            .tab-btn {
+                padding: 15px 20px;
+                font-size: 1rem;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .training-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .member-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .member-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .stats-numbers {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stat-separator {
+                display: none;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="las la-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 class="logo-main">كيان</h1>
+                    <p class="logo-sub">شباب الوطن</p>
+                </div>
+            </a>
+            <div class="motto-badge">
+                <i class="las la-fist-raised"></i>
+                <span>يد تبني ... ويد تحمي</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <a href="index.html" class="back-btn">
+                <i class="las la-arrow-right"></i>
+                <span>الرئيسية</span>
+            </a>
+            <div class="user-info" id="userProfile">
+                <div class="user-avatar" id="userAvatar">م</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">مسؤول النظام</div>
+                    <div class="user-role" id="userRole">مدير عام</div>
+                </div>
+            </div>
+            <button class="theme-btn" id="themeToggle" aria-label="تبديل الوضع الليلي">
+                <i class="las la-moon"></i>
+            </button>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="las la-sign-out-alt"></i>
+                <span>تسجيل الخروج</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">إدارة التدريبات والدراسة</h1>
+            <div class="page-actions">
+                <button class="btn-primary" id="addTrainingBtn">
+                    <i class="las la-plus-circle"></i>
+                    <span>إضافة تدريب جديد</span>
+                </button>
+                <button class="btn-secondary" id="refreshBtn">
+                    <i class="las la-sync-alt"></i>
+                    <span>تحديث</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="published">
+                    <i class="las la-check-circle"></i>
+                    <span>التدريبات المنشورة</span>
+                </button>
+                <button class="tab-btn" data-tab="drafts">
+                    <i class="las la-edit"></i>
+                    <span>التدريبات غير المنشورة</span>
+                </button>
+                <button class="tab-btn" data-tab="attendance">
+                    <i class="las la-user-check"></i>
+                    <span>الحضور</span>
+                </button>
+                <button class="tab-btn" data-tab="codes">
+                    <i class="las la-qrcode"></i>
+                    <span>أكواد الدفع</span>
+                </button>
+            </div>
+
+            <div class="tab-content">
+                <!-- Published Trainings Tab -->
+                <div class="tab-pane active" id="published-tab">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="las la-search"></i>
+                            <input type="text" id="publishedSearch" placeholder="بحث في التدريبات المنشورة...">
+                        </div>
+                    </div>
+                    <div id="publishedTrainings" class="training-grid">
+                        <!-- Published trainings will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Drafts Tab -->
+                <div class="tab-pane" id="drafts-tab">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="las la-search"></i>
+                            <input type="text" id="draftsSearch" placeholder="بحث في التدريبات غير المنشورة...">
+                        </div>
+                    </div>
+                    <div id="draftTrainings" class="training-grid">
+                        <!-- Draft trainings will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Attendance Tab -->
+                <div class="tab-pane" id="attendance-tab">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="las la-search"></i>
+                            <input type="text" id="attendanceSearch" placeholder="بحث في التدريبات...">
+                        </div>
+                    </div>
+                    <div id="attendanceTrainings" class="training-grid">
+                        <!-- Attendance trainings will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Codes Tab -->
+                <div class="tab-pane" id="codes-tab">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="las la-search"></i>
+                            <input type="text" id="codesSearch" placeholder="بحث في التدريبات المدفوعة...">
+                        </div>
+                    </div>
+                    <div id="paidTrainings" class="training-grid">
+                        <!-- Paid trainings for codes will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 كيان شباب الوطن. جميع الحقوق محفوظة.</p>
+        <div class="footer-links">
+            <a href="/privacy" class="footer-link">سياسة الخصوصية</a>
+            <a href="/terms" class="footer-link">شروط الاستخدام</a>
+            <a href="mailto:support@kaian-watan.gov.eg" class="footer-link">الدعم الفني</a>
+            <a href="tel:+20100000000" class="footer-link">الاتصال بالدعم</a>
+        </div>
+    </footer>
+
+    <!-- Add/Edit Training Modal -->
+    <div class="modal" id="trainingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">إضافة تدريب جديد</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="trainingForm">
+                    <input type="hidden" id="trainingId">
+                    
+                    <div class="form-group">
+                        <label>اسم التدريب</label>
+                        <input type="text" id="trainingTitle" required placeholder="أدخل اسم التدريب">
+                    </div>
+
+                    <div class="form-group">
+                        <label>الوصف الكامل للتدريب</label>
+                        <textarea id="trainingDescription" required placeholder="أدخل وصفاً كاملاً للتدريب..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>صورة التدريب</label>
+                        <input type="text" id="trainingImageUrl" placeholder="أدخل رابط الصورة">
+                        <small style="color: var(--text-muted); display: block; margin-top: 5px;">أو</small>
+                        <input type="file" id="trainingImageFile" accept="image/*">
+                        <div class="image-preview" id="imagePreview">
+                            <img src="" alt="معاينة الصورة">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>بداية التسجيل</label>
+                            <input type="date" id="registrationStart" required>
+                        </div>
+                        <div class="form-group">
+                            <label>نهاية التسجيل</label>
+                            <input type="date" id="registrationEnd" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>بداية التدريب</label>
+                            <input type="date" id="trainingStart" required>
+                        </div>
+                        <div class="form-group">
+                            <label>نهاية التدريب</label>
+                            <input type="date" id="trainingEnd" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>عدد أيام التدريب</label>
+                        <input type="number" id="trainingDays" min="1" value="1" required placeholder="أدخل عدد أيام التدريب">
+                    </div>
+
+                    <div class="form-group">
+                        <label>نوع التدريب</label>
+                        <select id="trainingType" required>
+                            <option value="free">مجاني</option>
+                            <option value="paid">مدفوع (بإشتراك)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group price-field" id="priceField">
+                        <label>قيمة الاشتراك (جنيه)</label>
+                        <input type="number" id="trainingPrice" min="0" step="0.01" placeholder="أدخل قيمة الاشتراك">
+                    </div>
+
+                    <div class="form-group">
+                        <label>الحد الأقصى للمشاركين</label>
+                        <input type="number" id="maxParticipants" min="1" value="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                            <i class="las la-save"></i>
+                            <span id="submitBtnText">حفظ التدريب</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Attendance Modal -->
+    <div class="modal" id="attendanceModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>الحضور - <span id="attendanceTrainingTitle"></span></h2>
+                <button class="modal-close" id="closeAttendanceModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Day Selector -->
+                <div class="day-selector" id="daySelector">
+                    <!-- Day buttons will be loaded here -->
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-box" style="margin-bottom: 20px;">
+                    <i class="las la-search"></i>
+                    <input type="text" id="attendanceMembersSearch" placeholder="البحث برقم العضوية..." autocomplete="off">
+                </div>
+
+                <!-- Members List -->
+                <div id="attendanceMembersList" class="members-list">
+                    <!-- Members will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Code Modal -->
+    <div class="modal" id="codeModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>إنشاء كود دفع - <span id="codeTrainingTitle"></span></h2>
+                <button class="modal-close" id="closeCodeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="codeForm">
+                    <input type="hidden" id="codeTrainingId">
+                    
+                    <div class="form-group">
+                        <label>نوع الكود</label>
+                        <select id="codeType" required>
+                            <option value="single">استخدام مرة واحدة</option>
+                            <option value="unlimited">غير محدود (لجميع المستخدمين)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>طريقة إنشاء الكود</label>
+                        <div class="code-input-group">
+                            <input type="text" id="manualCode" placeholder="أدخل الكود يدوياً أو اتركه للتوليد العشوائي">
+                            <button type="button" id="generateRandomCode">توليد عشوائي</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>تاريخ انتهاء الصلاحية</label>
+                        <input type="date" id="codeExpiry" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                            <i class="las la-qrcode"></i>
+                            <span>إنشاء الكود</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="generatedCode" style="display: none; margin-top: 20px;">
+                    <h3 style="margin-bottom: 10px;">تم إنشاء الكود بنجاح:</h3>
+                    <div style="background: var(--bg-secondary); padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-family: monospace; font-size: 2rem; font-weight: 900; color: var(--primary-color); margin-bottom: 10px;" id="generatedCodeValue"></div>
+                        <button class="btn-secondary" id="copyCodeBtn" style="width: 100%; justify-content: center;">
+                            <i class="las la-copy"></i>
+                            <span>نسخ الكود</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 3000;">
+        <div class="spinner"></div>
+        <p style="color: white;">جاري التحميل...</p>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPNL9mHZaeN_Ud2L7vBUv7PRethRqUp5Q",
+            authDomain: "bashar-kaian.firebaseapp.com",
+            projectId: "bashar-kaian",
+            storageBucket: "bashar-kaian.firebasestorage.app",
+            messagingSenderId: "955237848826",
+            appId: "1:955237848826:web:39e7ca4ee2d958a5c31b43",
+            measurementId: "G-4DJR2X7PFH"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        
+        // Tabs
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        // Modals
+        const trainingModal = document.getElementById('trainingModal');
+        const attendanceModal = document.getElementById('attendanceModal');
+        const codeModal = document.getElementById('codeModal');
+        
+        const closeModal = document.getElementById('closeModal');
+        const closeAttendanceModal = document.getElementById('closeAttendanceModal');
+        const closeCodeModal = document.getElementById('closeCodeModal');
+
+        // Forms
+        const trainingForm = document.getElementById('trainingForm');
+        const trainingType = document.getElementById('trainingType');
+        const priceField = document.getElementById('priceField');
+        const trainingImageUrl = document.getElementById('trainingImageUrl');
+        const trainingImageFile = document.getElementById('trainingImageFile');
+        const imagePreview = document.getElementById('imagePreview');
+        const imagePreviewImg = imagePreview.querySelector('img');
+
+        // Buttons
+        const addTrainingBtn = document.getElementById('addTrainingBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const codeForm = document.getElementById('codeForm');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const generateRandomCode = document.getElementById('generateRandomCode');
+        const manualCode = document.getElementById('manualCode');
+
+        // Search inputs
+        const publishedSearch = document.getElementById('publishedSearch');
+        const draftsSearch = document.getElementById('draftsSearch');
+        const attendanceSearch = document.getElementById('attendanceSearch');
+        const codesSearch = document.getElementById('codesSearch');
+        const attendanceMembersSearch = document.getElementById('attendanceMembersSearch');
+
+        // ============================================
+        // SESSION MANAGEMENT
+        // ============================================
+        let currentUser = null;
+        let currentTrainingId = null;
+        let currentTrainingDays = 0;
+        let currentDay = 1;
+
+        function checkSession() {
+            const session = localStorage.getItem('kaian-admin-session');
+            if (!session) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            
+            try {
+                currentUser = JSON.parse(session);
+                const currentTime = new Date().getTime();
+                const sessionAge = currentTime - currentUser.loginTime;
+                
+                if (sessionAge > 12 * 60 * 60 * 1000) {
+                    localStorage.removeItem('kaian-admin-session');
+                    window.location.href = 'login.html';
+                    return null;
+                }
+                
+                return currentUser;
+            } catch (error) {
+                console.error('Session error:', error);
+                localStorage.removeItem('kaian-admin-session');
+                window.location.href = 'login.html';
+                return null;
+            }
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('kaian-theme');
+            const hour = new Date().getHours();
+            
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            } else if (savedTheme === 'light') {
+                enableLightMode();
+            } else {
+                if (hour >= 6 && hour < 18) {
+                    enableLightMode();
+                } else {
+                    enableDarkMode();
+                }
+            }
+        }
+
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            themeIcon.className = 'las la-sun';
+            localStorage.setItem('kaian-theme', 'dark');
+        }
+
+        function enableLightMode() {
+            document.body.classList.remove('dark-mode');
+            themeIcon.className = 'las la-moon';
+            localStorage.setItem('kaian-theme', 'light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                enableLightMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+
+        // ============================================
+        // USER PROFILE MANAGEMENT
+        // ============================================
+        async function loadUserProfile() {
+            if (currentUser) {
+                try {
+                    const adminRef = db.collection('admins').doc(currentUser.username);
+                    const doc = await adminRef.get();
+                    
+                    if (doc.exists) {
+                        const adminData = doc.data();
+                        const displayName = adminData.displayName || currentUser.username;
+                        const role = adminData.role || currentUser.role;
+                        
+                        userName.textContent = displayName;
+                        userRole.textContent = role === 'super_admin' ? 'مدير عام' : 
+                                               role === 'admin' ? 'مسؤول' : 
+                                               role === 'moderator' ? 'مشرف' : role;
+                        
+                        userAvatar.textContent = displayName.charAt(0);
+                    } else {
+                        userName.textContent = currentUser.displayName || currentUser.username;
+                        userRole.textContent = currentUser.role === 'super_admin' ? 'مدير عام' : 'مسؤول';
+                        userAvatar.textContent = (currentUser.displayName || currentUser.username).charAt(0);
+                    }
+                } catch (error) {
+                    console.error('Error loading user profile:', error);
+                }
+            }
+        }
+
+        // ============================================
+        // TABS MANAGEMENT
+        // ============================================
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanes.forEach(p => p.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                // Load tab data
+                switch(tabId) {
+                    case 'published':
+                        loadPublishedTrainings();
+                        break;
+                    case 'drafts':
+                        loadDraftTrainings();
+                        break;
+                    case 'attendance':
+                        loadAttendanceTrainings();
+                        break;
+                    case 'codes':
+                        loadPaidTrainings();
+                        break;
+                }
+            });
+        });
+
+        // ============================================
+        // GET REGISTRATION COUNT
+        // ============================================
+        async function getRegistrationCount(trainingId) {
+            try {
+                const snapshot = await db.collection('training_registrations')
+                    .where('trainingId', '==', trainingId)
+                    .get();
+                return snapshot.size;
+            } catch (error) {
+                console.error('Error getting registration count:', error);
+                return 0;
+            }
+        }
+
+        // ============================================
+        // LOAD TRAININGS
+        // ============================================
+        async function loadPublishedTrainings(searchTerm = '') {
+            try {
+                loadingOverlay.style.display = 'flex';
+                let query = db.collection('training').where('status', '==', 'published');
+                
+                if (searchTerm) {
+                    query = query.orderBy('title').startAt(searchTerm).endAt(searchTerm + '\uf8ff');
+                }
+                
+                const snapshot = await query.get();
+                const trainings = [];
+                
+                for (const doc of snapshot.docs) {
+                    const trainingData = doc.data();
+                    const registrationCount = await getRegistrationCount(doc.id);
+                    trainings.push({ 
+                        id: doc.id, 
+                        ...trainingData,
+                        currentRegistrations: registrationCount
+                    });
+                }
+
+                renderTrainings(trainings, 'publishedTrainings', 'published');
+            } catch (error) {
+                console.error('Error loading published trainings:', error);
+                showAlert('حدث خطأ في تحميل التدريبات', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function loadDraftTrainings(searchTerm = '') {
+            try {
+                loadingOverlay.style.display = 'flex';
+                let query = db.collection('training').where('status', '==', 'draft');
+                
+                if (searchTerm) {
+                    query = query.orderBy('title').startAt(searchTerm).endAt(searchTerm + '\uf8ff');
+                }
+                
+                const snapshot = await query.get();
+                const trainings = [];
+                
+                for (const doc of snapshot.docs) {
+                    const trainingData = doc.data();
+                    const registrationCount = await getRegistrationCount(doc.id);
+                    trainings.push({ 
+                        id: doc.id, 
+                        ...trainingData,
+                        currentRegistrations: registrationCount
+                    });
+                }
+
+                renderTrainings(trainings, 'draftTrainings', 'draft');
+            } catch (error) {
+                console.error('Error loading draft trainings:', error);
+                showAlert('حدث خطأ في تحميل التدريبات', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function loadAttendanceTrainings(searchTerm = '') {
+            try {
+                loadingOverlay.style.display = 'flex';
+                let query = db.collection('training').where('status', '==', 'published');
+                
+                if (searchTerm) {
+                    query = query.orderBy('title').startAt(searchTerm).endAt(searchTerm + '\uf8ff');
+                }
+                
+                const snapshot = await query.get();
+                const trainings = [];
+                
+                for (const doc of snapshot.docs) {
+                    const trainingData = doc.data();
+                    const registrationCount = await getRegistrationCount(doc.id);
+                    trainings.push({ 
+                        id: doc.id, 
+                        ...trainingData,
+                        currentRegistrations: registrationCount
+                    });
+                }
+
+                renderTrainings(trainings, 'attendanceTrainings', 'attendance');
+            } catch (error) {
+                console.error('Error loading attendance trainings:', error);
+                showAlert('حدث خطأ في تحميل التدريبات', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        async function loadPaidTrainings(searchTerm = '') {
+            try {
+                loadingOverlay.style.display = 'flex';
+                let query = db.collection('training').where('status', '==', 'published').where('type', '==', 'paid');
+                
+                if (searchTerm) {
+                    query = query.orderBy('title').startAt(searchTerm).endAt(searchTerm + '\uf8ff');
+                }
+                
+                const snapshot = await query.get();
+                const trainings = [];
+                
+                for (const doc of snapshot.docs) {
+                    const trainingData = doc.data();
+                    const registrationCount = await getRegistrationCount(doc.id);
+                    trainings.push({ 
+                        id: doc.id, 
+                        ...trainingData,
+                        currentRegistrations: registrationCount
+                    });
+                }
+
+                renderTrainings(trainings, 'paidTrainings', 'codes');
+            } catch (error) {
+                console.error('Error loading paid trainings:', error);
+                showAlert('حدث خطأ في تحميل التدريبات', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // RENDER TRAININGS WITH STATISTICS
+        // ============================================
+        function renderTrainings(trainings, containerId, type) {
+            const container = document.getElementById(containerId);
+            
+            if (trainings.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: var(--text-muted);">
+                        <i class="las la-folder-open" style="font-size: 4rem; margin-bottom: 20px;"></i>
+                        <h3>لا توجد تدريبات</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            
+            trainings.forEach(training => {
+                const isPublished = training.status === 'published';
+                const isPaid = training.type === 'paid';
+                const maxParticipants = training.maxParticipants || 100;
+                const currentRegs = training.currentRegistrations || 0;
+                const remaining = maxParticipants - currentRegs;
+                const percentage = Math.min(100, Math.round((currentRegs / maxParticipants) * 100));
+                
+                let statusClass = 'normal';
+                let statusText = 'مقاعد متاحة';
+                let badgeClass = 'badge-normal';
+                let progressClass = 'progress-normal';
+                
+                if (currentRegs >= maxParticipants) {
+                    statusClass = 'full';
+                    statusText = 'مكتمل العدد';
+                    badgeClass = 'badge-full';
+                    progressClass = 'progress-full';
+                } else if (currentRegs >= maxParticipants * 0.9) {
+                    statusClass = 'warning';
+                    statusText = 'مقاعد محدودة';
+                    badgeClass = 'badge-warning';
+                    progressClass = 'progress-warning';
+                }
+                
+                html += `
+                    <div class="training-card">
+                        <img src="${training.imageUrl || 'https://via.placeholder.com/400x200?text=كيان+شباب+الوطن'}" 
+                             class="training-image" 
+                             alt="${training.title}"
+                             onerror="this.src='https://via.placeholder.com/400x200?text=كيان+شباب+الوطن'">
+                        
+                        <div class="training-status ${isPublished ? 'status-published' : 'status-draft'}">
+                            ${isPublished ? 'منشور' : 'غير منشور'}
+                        </div>
+                        
+                        ${currentRegs >= maxParticipants ? 
+                            '<div class="status-full"><i class="las la-exclamation-circle"></i> مكتمل العدد</div>' : ''}
+
+                        <div class="training-content">
+                            <h3 class="training-title">${training.title}</h3>
+                            <p class="training-description">${training.description}</p>
+
+                            <!-- Statistics Section -->
+                            <div class="training-stats">
+                                <div class="stats-header">
+                                    <span class="stats-title">إحصائيات التسجيل</span>
+                                    <span class="stats-badge ${badgeClass}">${statusText}</span>
+                                </div>
+                                
+                                <div class="stats-numbers">
+                                    <div class="stat-item">
+                                        <div class="stat-value">${currentRegs}</div>
+                                        <div class="stat-label">مسجل</div>
+                                    </div>
+                                    <div class="stat-separator">/</div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">${maxParticipants}</div>
+                                        <div class="stat-label">الحد الأقصى</div>
+                                    </div>
+                                </div>
+
+                                <div class="progress-container">
+                                    <div class="progress-bar ${progressClass}" style="width: ${percentage}%"></div>
+                                </div>
+
+                                <div class="stats-footer">
+                                    ${remaining > 0 ? 
+                                        `<div class="remaining-count">
+                                            <i class="las la-chair"></i>
+                                            متبقي ${remaining} مقعد
+                                        </div>` : 
+                                        `<div class="full-message">
+                                            <i class="las la-check-circle"></i>
+                                            اكتمل العدد
+                                        </div>`
+                                    }
+                                    <div class="remaining-count">
+                                        <i class="las la-percent"></i>
+                                        نسبة الإشغال ${percentage}%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="training-meta">
+                                <div class="meta-item">
+                                    <i class="las la-calendar-plus"></i>
+                                    <span>تسجيل: ${formatDate(training.registrationStart)} - ${formatDate(training.registrationEnd)}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="las la-calendar-alt"></i>
+                                    <span>تدريب: ${formatDate(training.trainingStart)} - ${formatDate(training.trainingEnd)}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="las la-clock"></i>
+                                    <span>عدد الأيام: ${training.trainingDays || 1}</span>
+                                </div>
+                            </div>
+
+                            <div class="training-price ${!isPaid ? 'price-free' : ''}">
+                                ${isPaid ? `${training.price} جنيه` : 'مجاني'}
+                            </div>
+
+                            <div class="training-actions">
+                                ${renderActionsByType(training, type)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderActionsByType(training, type) {
+            const isPublished = training.status === 'published';
+            
+            switch(type) {
+                case 'published':
+                case 'draft':
+                    return `
+                        <button class="action-btn edit" onclick="editTraining('${training.id}')">
+                            <i class="las la-edit"></i>
+                            <span>تعديل</span>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteTraining('${training.id}')">
+                            <i class="las la-trash"></i>
+                            <span>حذف</span>
+                        </button>
+                        ${isPublished ? 
+                            `<button class="action-btn unpublish" onclick="togglePublish('${training.id}', false)">
+                                <i class="las la-eye-slash"></i>
+                                <span>إلغاء النشر</span>
+                            </button>` : 
+                            `<button class="action-btn publish" onclick="togglePublish('${training.id}', true)">
+                                <i class="las la-eye"></i>
+                                <span>نشر</span>
+                            </button>`
+                        }
+                    `;
+                
+                case 'attendance':
+                    return `
+                        <button class="action-btn attendance" onclick="viewAttendance('${training.id}', '${training.title}', ${training.trainingDays || 1})">
+                            <i class="las la-user-check"></i>
+                            <span>عرض الحضور</span>
+                        </button>
+                    `;
+                
+                case 'codes':
+                    return training.type === 'paid' ? `
+                        <button class="action-btn code" onclick="openCodeModal('${training.id}', '${training.title}')">
+                            <i class="las la-qrcode"></i>
+                            <span>إنشاء كود دفع</span>
+                        </button>
+                    ` : '';
+                
+                default:
+                    return '';
+            }
+        }
+
+        // ============================================
+        // TRAINING CRUD OPERATIONS
+        // ============================================
+        window.editTraining = async function(trainingId) {
+            try {
+                loadingOverlay.style.display = 'flex';
+                const doc = await db.collection('training').doc(trainingId).get();
+                
+                if (doc.exists) {
+                    const training = doc.data();
+                    
+                    document.getElementById('trainingId').value = trainingId;
+                    document.getElementById('trainingTitle').value = training.title;
+                    document.getElementById('trainingDescription').value = training.description;
+                    document.getElementById('trainingImageUrl').value = training.imageUrl || '';
+                    document.getElementById('registrationStart').value = training.registrationStart;
+                    document.getElementById('registrationEnd').value = training.registrationEnd;
+                    document.getElementById('trainingStart').value = training.trainingStart;
+                    document.getElementById('trainingEnd').value = training.trainingEnd;
+                    document.getElementById('trainingDays').value = training.trainingDays || 1;
+                    document.getElementById('trainingType').value = training.type;
+                    document.getElementById('trainingPrice').value = training.price || '';
+                    document.getElementById('maxParticipants').value = training.maxParticipants || 100;
+                    
+                    if (training.type === 'paid') {
+                        priceField.style.display = 'block';
+                    } else {
+                        priceField.style.display = 'none';
+                    }
+                    
+                    if (training.imageUrl) {
+                        imagePreview.style.display = 'block';
+                        imagePreviewImg.src = training.imageUrl;
+                    }
+                    
+                    document.getElementById('modalTitle').textContent = 'تعديل التدريب';
+                    document.getElementById('submitBtnText').textContent = 'تحديث التدريب';
+                    
+                    trainingModal.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error loading training:', error);
+                showAlert('حدث خطأ في تحميل بيانات التدريب', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        };
+
+        window.deleteTraining = async function(trainingId) {
+            if (confirm('هل أنت متأكد من حذف هذا التدريب؟')) {
+                try {
+                    loadingOverlay.style.display = 'flex';
+                    
+                    // Delete related registrations first
+                    const registrations = await db.collection('training_registrations')
+                        .where('trainingId', '==', trainingId)
+                        .get();
+                    
+                    const batch = db.batch();
+                    
+                    registrations.forEach(doc => {
+                        batch.delete(doc.ref);
+                    });
+                    
+                    // Delete attendance records for all days
+                    const attendance = await db.collection('attendance')
+                        .where('trainingId', '==', trainingId)
+                        .get();
+                    
+                    attendance.forEach(doc => {
+                        batch.delete(doc.ref);
+                    });
+                    
+                    // Delete payment codes
+                    const codes = await db.collection('payment_codes')
+                        .where('trainingId', '==', trainingId)
+                        .get();
+                    
+                    codes.forEach(doc => {
+                        batch.delete(doc.ref);
+                    });
+                    
+                    // Delete the training
+                    batch.delete(db.collection('training').doc(trainingId));
+                    
+                    await batch.commit();
+                    
+                    showAlert('تم حذف التدريب بنجاح', 'success');
+                    refreshAllTabs();
+                } catch (error) {
+                    console.error('Error deleting training:', error);
+                    showAlert('حدث خطأ في حذف التدريب', 'error');
+                } finally {
+                    loadingOverlay.style.display = 'none';
+                }
+            }
+        };
+
+        window.togglePublish = async function(trainingId, publish) {
+            try {
+                loadingOverlay.style.display = 'flex';
+                
+                await db.collection('training').doc(trainingId).update({
+                    status: publish ? 'published' : 'draft',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                showAlert(`تم ${publish ? 'نشر' : 'إلغاء نشر'} التدريب بنجاح`, 'success');
+                refreshAllTabs();
+            } catch (error) {
+                console.error('Error toggling publish:', error);
+                showAlert('حدث خطأ في تحديث حالة التدريب', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        };
+
+        // ============================================
+        // ATTENDANCE FUNCTIONS
+        // ============================================
+        window.viewAttendance = async function(trainingId, trainingTitle, trainingDays) {
+            currentTrainingId = trainingId;
+            currentTrainingDays = trainingDays;
+            currentDay = 1;
+            
+            document.getElementById('attendanceTrainingTitle').textContent = trainingTitle;
+            
+            // Create day selector
+            const daySelector = document.getElementById('daySelector');
+            let dayButtons = '';
+            for (let i = 1; i <= trainingDays; i++) {
+                dayButtons += `
+                    <button class="day-btn ${i === 1 ? 'active' : ''}" onclick="changeDay(${i})">
+                        اليوم ${i}
+                    </button>
+                `;
+            }
+            daySelector.innerHTML = dayButtons;
+            
+            await loadAttendanceForDay(trainingId, 1);
+            attendanceModal.classList.add('active');
+        };
+
+        window.changeDay = async function(day) {
+            currentDay = day;
+            
+            // Update active class
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(`اليوم ${day}`)) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            await loadAttendanceForDay(currentTrainingId, day);
+        };
+
+        async function loadAttendanceForDay(trainingId, day) {
+            try {
+                loadingOverlay.style.display = 'flex';
+                
+                // Get all registrations for this training
+                const registrations = await db.collection('training_registrations')
+                    .where('trainingId', '==', trainingId)
+                    .get();
+                
+                const members = [];
+                let counter = 1;
+                
+                for (const regDoc of registrations.docs) {
+                    const reg = regDoc.data();
+                    
+                    // Check if attended for this specific day
+                    const attendanceQuery = await db.collection('attendance')
+                        .where('trainingId', '==', trainingId)
+                        .where('memberId', '==', reg.memberId)
+                        .where('day', '==', day)
+                        .get();
+                    
+                    members.push({
+                        number: counter++,
+                        registrationId: regDoc.id,
+                        memberId: reg.memberId,
+                        fullName: reg.fullName,
+                        username: reg.username,
+                        phone: reg.phone,
+                        membershipNumber: reg.membershipNumber,
+                        attended: !attendanceQuery.empty,
+                        attendanceId: attendanceQuery.empty ? null : attendanceQuery.docs[0]?.id
+                    });
+                }
+                
+                renderAttendanceMembers(members, trainingId, day);
+            } catch (error) {
+                console.error('Error loading attendance:', error);
+                showAlert('حدث خطأ في تحميل بيانات الحضور', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        function renderAttendanceMembers(members, trainingId, day) {
+            const container = document.getElementById('attendanceMembersList');
+            
+            if (members.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 50px; color: var(--text-muted);">
+                        <i class="las la-user-slash" style="font-size: 4rem; margin-bottom: 20px;"></i>
+                        <h3>لا يوجد أعضاء مسجلين في هذا التدريب</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            
+            members.forEach(member => {
+                html += `
+                    <div class="member-item" data-membership="${member.membershipNumber}">
+                        <div class="member-number">${member.number}</div>
+                        <div class="member-avatar">${member.fullName.charAt(0)}</div>
+                        <div class="member-info">
+                            <div class="member-name">${member.fullName}</div>
+                            <div class="member-details">
+                                <span><i class="las la-user"></i> ${member.username}</span>
+                                <span><i class="las la-phone"></i> ${member.phone}</span>
+                                <span><i class="las la-id-card"></i> ${member.membershipNumber}</span>
+                            </div>
+                        </div>
+                        <div class="member-status ${member.attended ? 'status-attended' : 'status-not-attended'}" id="status-${member.memberId}-${day}">
+                            ${member.attended ? 'حاضر' : 'لم يحضر'}
+                        </div>
+                        <div class="member-actions">
+                            <button class="member-action-btn confirm" 
+                                    onclick="confirmAttendance('${trainingId}', '${member.memberId}', '${member.registrationId}', ${day}, '${member.fullName}', '${member.username}', '${member.phone}', '${member.membershipNumber}')"
+                                    ${member.attended ? 'disabled' : ''}>
+                                <i class="las la-check"></i>
+                                <span>تأكيد الحضور</span>
+                            </button>
+                            <button class="member-action-btn remove" 
+                                    onclick="removeFromTraining('${member.registrationId}', '${member.memberId}', '${trainingId}')">
+                                <i class="las la-trash"></i>
+                                <span>إزالة</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Add search functionality
+            attendanceMembersSearch.oninput = (e) => {
+                const searchTerm = e.target.value.trim().toLowerCase();
+                const memberItems = container.querySelectorAll('.member-item');
+                
+                memberItems.forEach(item => {
+                    const membershipNumber = item.dataset.membership?.toLowerCase() || '';
+                    if (membershipNumber.includes(searchTerm) || searchTerm === '') {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            };
+        }
+
+        window.confirmAttendance = async function(trainingId, memberId, registrationId, day, fullName, username, phone, membershipNumber) {
+            try {
+                loadingOverlay.style.display = 'flex';
+                
+                // Check if already attended
+                const existingAttendance = await db.collection('attendance')
+                    .where('trainingId', '==', trainingId)
+                    .where('memberId', '==', memberId)
+                    .where('day', '==', day)
+                    .get();
+                
+                if (!existingAttendance.empty) {
+                    showAlert('تم تسجيل حضور هذا العضو مسبقاً لهذا اليوم', 'warning');
+                    return;
+                }
+                
+                // Create attendance record
+                await db.collection('attendance').add({
+                    trainingId: trainingId,
+                    registrationId: registrationId,
+                    memberId: memberId,
+                    fullName: fullName,
+                    username: username,
+                    phone: phone,
+                    membershipNumber: membershipNumber,
+                    day: day,
+                    attendanceDate: firebase.firestore.FieldValue.serverTimestamp(),
+                    recordedBy: currentUser?.username || 'admin',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Update status in UI
+                const statusElement = document.getElementById(`status-${memberId}-${day}`);
+                if (statusElement) {
+                    statusElement.textContent = 'حاضر';
+                    statusElement.className = 'member-status status-attended';
+                }
+                
+                // Disable confirm button
+                const confirmBtn = event.target.closest('.member-action-btn.confirm');
+                if (confirmBtn) {
+                    confirmBtn.disabled = true;
+                }
+                
+                showAlert('تم تسجيل الحضور بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('Error confirming attendance:', error);
+                showAlert('حدث خطأ في تسجيل الحضور', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        };
+
+        window.removeFromTraining = async function(registrationId, memberId, trainingId) {
+            if (!confirm('هل أنت متأكد من إزالة هذا العضو من التدريب؟')) {
+                return;
+            }
+            
+            try {
+                loadingOverlay.style.display = 'flex';
+                
+                const batch = db.batch();
+                
+                // Delete all attendance records for this member in this training
+                const attendanceRecords = await db.collection('attendance')
+                    .where('trainingId', '==', trainingId)
+                    .where('memberId', '==', memberId)
+                    .get();
+                
+                attendanceRecords.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+                
+                // Delete registration
+                batch.delete(db.collection('training_registrations').doc(registrationId));
+                
+                await batch.commit();
+                
+                // Remove from UI
+                const memberItem = event.target.closest('.member-item');
+                if (memberItem) {
+                    memberItem.remove();
+                }
+                
+                // Refresh statistics
+                refreshAllTabs();
+                
+                showAlert('تم إزالة العضو من التدريب بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('Error removing member:', error);
+                showAlert('حدث خطأ في إزالة العضو', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        };
+
+        // ============================================
+        // PAYMENT CODES FUNCTIONS
+        // ============================================
+        window.openCodeModal = function(trainingId, trainingTitle) {
+            document.getElementById('codeTrainingTitle').textContent = trainingTitle;
+            document.getElementById('codeTrainingId').value = trainingId;
+            
+            // Set default expiry to 30 days from now
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 30);
+            document.getElementById('codeExpiry').value = expiryDate.toISOString().split('T')[0];
+            
+            // Generate random code by default
+            generateRandomCode.click();
+            
+            document.getElementById('generatedCode').style.display = 'none';
+            codeModal.classList.add('active');
+        };
+
+        generateRandomCode.addEventListener('click', () => {
+            manualCode.value = generateUniqueCode();
+        });
+
+        function generateUniqueCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            const length = 8;
+            let code = '';
+            
+            for (let i = 0; i < length; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            return `KAIN-${code}`;
+        }
+
+        codeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const trainingId = document.getElementById('codeTrainingId').value;
+            const type = document.getElementById('codeType').value;
+            const expiryDate = document.getElementById('codeExpiry').value;
+            let code = manualCode.value.trim();
+
+            if (!code) {
+                code = generateUniqueCode();
+            }
+
+            try {
+                loadingOverlay.style.display = 'flex';
+
+                // Check if code already exists
+                const existingCode = await db.collection('payment_codes')
+                    .where('code', '==', code)
+                    .get();
+                
+                if (!existingCode.empty) {
+                    showAlert('هذا الكود موجود بالفعل، الرجاء استخدام كود آخر', 'error');
+                    return;
+                }
+
+                await db.collection('payment_codes').add({
+                    code: code,
+                    trainingId: trainingId,
+                    type: type,
+                    status: 'active',
+                    maxUses: type === 'single' ? 1 : 999999,
+                    currentUses: 0,
+                    createdBy: currentUser?.username || 'admin',
+                    expiresAt: expiryDate,
+                    usedBy: [],
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                document.getElementById('generatedCodeValue').textContent = code;
+                document.getElementById('generatedCode').style.display = 'block';
+                
+                showAlert('تم إنشاء الكود بنجاح', 'success');
+
+            } catch (error) {
+                console.error('Error creating code:', error);
+                showAlert('حدث خطأ في إنشاء الكود', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        copyCodeBtn.addEventListener('click', () => {
+            const code = document.getElementById('generatedCodeValue').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showAlert('تم نسخ الكود', 'success');
+            });
+        });
+
+        // ============================================
+        // FORM HANDLING
+        // ============================================
+        trainingType.addEventListener('change', () => {
+            if (trainingType.value === 'paid') {
+                priceField.style.display = 'block';
+            } else {
+                priceField.style.display = 'none';
+            }
+        });
+
+        trainingImageUrl.addEventListener('input', () => {
+            if (trainingImageUrl.value) {
+                imagePreview.style.display = 'block';
+                imagePreviewImg.src = trainingImageUrl.value;
+            }
+        });
+
+        trainingImageFile.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.style.display = 'block';
+                    imagePreviewImg.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        trainingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const trainingId = document.getElementById('trainingId').value;
+            const title = document.getElementById('trainingTitle').value;
+            const description = document.getElementById('trainingDescription').value;
+            const imageUrl = document.getElementById('trainingImageUrl').value;
+            const registrationStart = document.getElementById('registrationStart').value;
+            const registrationEnd = document.getElementById('registrationEnd').value;
+            const trainingStart = document.getElementById('trainingStart').value;
+            const trainingEnd = document.getElementById('trainingEnd').value;
+            const trainingDays = parseInt(document.getElementById('trainingDays').value);
+            const type = document.getElementById('trainingType').value;
+            const price = type === 'paid' ? parseFloat(document.getElementById('trainingPrice').value) : null;
+            const maxParticipants = parseInt(document.getElementById('maxParticipants').value);
+
+            // Handle image upload if file selected
+            let finalImageUrl = imageUrl;
+            const imageFile = trainingImageFile.files[0];
+            
+            if (imageFile) {
+                try {
+                    loadingOverlay.style.display = 'flex';
+                    const storageRef = storage.ref();
+                    const imageRef = storageRef.child(`training/${Date.now()}_${imageFile.name}`);
+                    await imageRef.put(imageFile);
+                    finalImageUrl = await imageRef.getDownloadURL();
+                } catch (error) {
+                    console.error('Error uploading image:', error);
+                    showAlert('حدث خطأ في رفع الصورة', 'error');
+                    return;
+                }
+            }
+
+            const trainingData = {
+                title,
+                description,
+                imageUrl: finalImageUrl,
+                registrationStart,
+                registrationEnd,
+                trainingStart,
+                trainingEnd,
+                trainingDays,
+                type,
+                price,
+                maxParticipants,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                loadingOverlay.style.display = 'flex';
+
+                if (trainingId) {
+                    // Update existing
+                    await db.collection('training').doc(trainingId).update(trainingData);
+                    showAlert('تم تحديث التدريب بنجاح', 'success');
+                } else {
+                    // Create new
+                    trainingData.status = 'draft';
+                    trainingData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    
+                    await db.collection('training').add(trainingData);
+                    showAlert('تم إضافة التدريب بنجاح', 'success');
+                }
+
+                trainingModal.classList.remove('active');
+                trainingForm.reset();
+                imagePreview.style.display = 'none';
+                refreshAllTabs();
+
+            } catch (error) {
+                console.error('Error saving training:', error);
+                showAlert('حدث خطأ في حفظ التدريب', 'error');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // ============================================
+        // SEARCH FUNCTIONS
+        // ============================================
+        let searchTimeout;
+        
+        publishedSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadPublishedTrainings(e.target.value);
+            }, 500);
+        });
+
+        draftsSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadDraftTrainings(e.target.value);
+            }, 500);
+        });
+
+        attendanceSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadAttendanceTrainings(e.target.value);
+            }, 500);
+        });
+
+        codesSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadPaidTrainings(e.target.value);
+            }, 500);
+        });
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="las la-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'exclamation-triangle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '90px';
+            alertDiv.style.left = '50%';
+            alertDiv.style.transform = 'translateX(-50%)';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.minWidth = '300px';
+            alertDiv.style.boxShadow = 'var(--shadow-hover)';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        function refreshAllTabs() {
+            const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+            
+            switch(activeTab) {
+                case 'published':
+                    loadPublishedTrainings();
+                    break;
+                case 'drafts':
+                    loadDraftTrainings();
+                    break;
+                case 'attendance':
+                    loadAttendanceTrainings();
+                    break;
+                case 'codes':
+                    loadPaidTrainings();
+                    break;
+            }
+        }
+
+        // ============================================
+        // MODAL HANDLERS
+        // ============================================
+        addTrainingBtn.addEventListener('click', () => {
+            document.getElementById('trainingId').value = '';
+            trainingForm.reset();
+            imagePreview.style.display = 'none';
+            priceField.style.display = 'none';
+            document.getElementById('trainingDays').value = '1';
+            document.getElementById('modalTitle').textContent = 'إضافة تدريب جديد';
+            document.getElementById('submitBtnText').textContent = 'حفظ التدريب';
+            trainingModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            trainingModal.classList.remove('active');
+        });
+
+        closeAttendanceModal.addEventListener('click', () => {
+            attendanceModal.classList.remove('active');
+        });
+
+        closeCodeModal.addEventListener('click', () => {
+            codeModal.classList.remove('active');
+            document.getElementById('generatedCode').style.display = 'none';
+            manualCode.value = '';
+        });
+
+        refreshBtn.addEventListener('click', () => {
+            refreshAllTabs();
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === trainingModal) {
+                trainingModal.classList.remove('active');
+            }
+            if (e.target === attendanceModal) {
+                attendanceModal.classList.remove('active');
+            }
+            if (e.target === codeModal) {
+                codeModal.classList.remove('active');
+                document.getElementById('generatedCode').style.display = 'none';
+                manualCode.value = '';
+            }
+        });
+
+        // ============================================
+        // LOGOUT
+        // ============================================
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                localStorage.removeItem('kaian-admin-session');
+                window.location.href = 'login.html';
+            }
+        });
+
+        userProfile.addEventListener('click', () => {
+            if (currentUser) {
+                alert(`معلومات المسؤول:\n
+الاسم: ${currentUser.displayName || currentUser.username}\n
+الدور: ${currentUser.role === 'super_admin' ? 'مدير عام' : 'مسؤول'}\n
+القسم: إدارة التدريبات\n
+وقت تسجيل الدخول: ${new Date(currentUser.loginTime).toLocaleString('ar-SA')}`);
+            }
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            
+            const user = checkSession();
+            if (!user) return;
+            
+            await loadUserProfile();
+            
+            // Load initial tab
+            loadPublishedTrainings();
+        });
+
+        // ============================================
+        // REAL-TIME UPDATES
+        // ============================================
+        // Listen for changes in trainings and registrations
+        db.collection('training').onSnapshot(() => {
+            const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+            if (['published', 'drafts', 'attendance', 'codes'].includes(activeTab)) {
+                refreshAllTabs();
+            }
+        });
+
+        db.collection('training_registrations').onSnapshot(() => {
+            const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+            if (['published', 'drafts', 'attendance', 'codes'].includes(activeTab)) {
+                refreshAllTabs();
+            }
+        });
+    </script>
+</body>
+</html>
